@@ -1,0 +1,84 @@
+# Manual test checklist
+
+Unit tests cover the timing and matching logic (`npm test`). This list covers what only a real browser can show. Run it before signing a release.
+
+**Short timers make this faster.** In Settings, set the shared timer to Visit time 1 min, Block for 2 min, and restore 10 / 120 afterward. For exception tests, add a temporary exception for the current day and time (for example `reddit.com/r/cfb`, today, an hour around now) instead of waiting for a Saturday.
+
+## macOS (Firefox desktop)
+
+Load with `npm run start:mac`, or install the signed `.xpi`.
+
+### Install and permissions
+- [ ] The install prompt lists "Block content on any page", the default-on sites, and "doesn't require data collection".
+- [ ] Settings shows no "Needs permission" rows for default-on sites.
+- [ ] Turning on `cnn.com` shows a Firefox prompt naming only cnn.com. **Allow** turns it on; **Don't allow** leaves it off.
+- [ ] Turning `cnn.com` back off removes it from `about:addons` → Permissions.
+- [ ] Adding `hckrnews.com` prompts for that domain only and lists it under "Your sites". Typing `https://www.Example.com/Foo/` adds `example.com/foo`.
+
+### Timers
+- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page with "Shared timer", and the badge shows time left.
+- [ ] **Open tabs move when a block starts.** Before the visit time ends, open x.com and reddit.com in two more tabs. When it ends, every tab switches to the blocked page without being touched.
+- [ ] **No flash of content.** While blocked, type reddit.com in the address bar: the blocked page appears with no reddit content first.
+- [ ] **Links from other sites.** While blocked, click a reddit link from a search results page: the blocked page appears (not an error page).
+- [ ] **In-app navigation.** With youtube.com on and youtube.com/shorts on its own timer, let only shorts be blocked. On youtube.com, click into a Short: the tab switches to the blocked page.
+- [ ] Visits during the visit time don't extend it (with "Show the visit time countdown" on, the badge keeps counting down).
+- [ ] When the block ends, the blocked page changes to "reddit.com is available again", and the next visit starts a new visit time.
+- [ ] A site on its own timer is blocked on its own schedule and doesn't start or block the shared timer.
+
+### Restart
+- [ ] **Restart mid-block.** While blocked, quit Firefox completely and reopen it. Blocked sites are still blocked with the same end time, and the badge comes back within a minute.
+- [ ] Restart during visit time: the block still starts on time.
+- [ ] Restart after the block should have ended: everything is open.
+
+### Game-day exceptions
+- [ ] **r/cfb allowed while reddit is blocked.** During an open window (a Saturday in season, or the temporary exception), with reddit blocked: reddit.com/r/cfb loads on www., old., and new. reddit.
+- [ ] r/cfbmemes stays blocked.
+- [ ] **r/cfb → r/all is caught.** From r/cfb, click through to r/all (or the reddit logo): the tab switches to the blocked page.
+- [ ] With reddit not blocked, browsing r/cfb during an open window doesn't start the shared visit time (turn on "Show the visit time countdown" to check).
+- [ ] Settings shows "Open now" during the window and "Next: …" outside it.
+
+### Focus now
+- [ ] Focus now 30 min blocks every enabled site; the badge is blue.
+- [ ] r/cfb stays open during Focus now with "Focus now blocks game-day exceptions too" off, and is blocked with it on.
+- [ ] **End early:** "End early" asks for the phrase. The button stays off until the phrase matches. After 60 seconds Focus ends, even if the popup was closed during the wait.
+- [ ] "Keep focusing" during the wait cancels it.
+- [ ] With the friction setting off, "End early" ends Focus at once.
+- [ ] "+30 min" adds to the current end time.
+
+### Yahoo
+- [ ] Turn on yahoo.com and start Focus now. www.yahoo.com and sports.yahoo.com are blocked; mail.yahoo.com and login.yahoo.com load normally.
+
+### Private windows
+- [ ] With "Run in Private Windows" allowed, a blocked site is blocked in a private window too.
+
+### Clock
+- [ ] Change the system clock back an hour during a block. Time left never goes above the configured block length.
+
+## Android (Firefox for Android)
+
+Load with `npm run start:android`, or install the signed `.xpi` from file (see README).
+
+- [ ] **First check: the blocked page loads.** Start Focus now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
+- [ ] Settings shows no "Needs permission" rows, or "Give permission" fixes them.
+- [ ] Visit time becomes a block, as on desktop.
+- [ ] Open tabs move to the blocked page when a block starts. Background tabs Firefox has unloaded may only switch when you open them; that's expected.
+- [ ] r/cfb → r/all in the reddit mobile site is caught.
+- [ ] r/cfb is allowed on a Saturday (or temporary exception) while reddit is blocked.
+- [ ] Force-stop Firefox mid-block (Android Settings → Apps → Firefox → Force stop), reopen: still blocked.
+- [ ] Leave the phone idle past the end of a block; on wake, the site is open again within a minute of using Firefox.
+- [ ] Focus now and ending it early work from the menu's extension entry.
+- [ ] The Sync checkbox reads "Desktop only".
+
+## Windows (Firefox desktop)
+
+- [ ] Install the signed `.xpi` from `about:addons`.
+- [ ] Visit time becomes a block; open tabs move to the blocked page.
+- [ ] Restart Firefox mid-block: still blocked.
+- [ ] r/cfb allowed while reddit is blocked; r/cfb → r/all is caught.
+- [ ] Times show in the system's 12- or 24-hour format.
+
+## Across devices
+
+- [ ] **Export on Mac → import on Android.** On the Mac, change a few things (shared timer to 15 / 90, youtube.com/shorts on its own timer, a custom site, a new exception), then Settings → Export settings. Copy the file to the phone. On Android, Settings → Import settings… → pick the file → Replace. Every change shows up. If the custom site needs permission, the message says so and "Give permission" works.
+- [ ] Importing a file that isn't an export shows "That file isn't a settings export from Steve's noprocrast."
+- [ ] Two desktops with Firefox Sync on: a change on one appears on the other after Firefox syncs. Timers and Focus now don't follow.
