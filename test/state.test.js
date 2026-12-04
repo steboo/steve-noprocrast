@@ -9,7 +9,7 @@ import {
 import { defaultSettings, setEntryMode, updateEntry } from "../src/background/settings.js";
 
 const T0 = at(2026, 6, 10, 9, 0); // a Wednesday in June: no exception windows open
-const base = defaultSettings(0);
+const base = { ...defaultSettings(0), exceptions: defaultSettings(0).exceptions.map((ex) => ({ ...ex, enabled: true })) };
 const idOf = (s, pattern) => s.entries.find((e) => e.pattern === pattern).id;
 const REDDIT = idOf(base, "reddit.com");
 const X = idOf(base, "x.com");
@@ -171,13 +171,12 @@ test("visits during an open exception don't start a timer", () => {
   assert.ok(recordVisit(base, emptyState(), "https://www.reddit.com/r/cfb", at(2026, 9, 9, 14, 0)));
 });
 
-test("Focus Now overrides exceptions only when the setting is on", () => {
+test("open exceptions stay open during Focus Now", () => {
   const sat = at(2026, 9, 5, 14, 0);
   const state = { timers: {}, focus: { startedAt: sat, until: sat + 60 * MIN, endRequestedAt: null } };
   assert.equal(blockingEntry(base, state, "https://reddit.com/r/cfb", sat), null);
-  const strict = { ...base, prefs: { ...base.prefs, focusOverridesExceptions: true } };
-  assert.equal(blockingEntry(strict, state, "https://reddit.com/r/cfb", sat).id, REDDIT);
-  assert.ok(!computeDesiredState(strict, state, sat).rules.some((r) => r.action.type === "allow"));
+  assert.equal(blockingEntry(base, state, "https://reddit.com/r/all", sat).id, REDDIT);
+  assert.ok(computeDesiredState(base, state, sat).rules.some((r) => r.action.type === "allow"));
 });
 
 test("Yahoo Mail and sign-in stay allowed when yahoo.com is blocked", () => {
@@ -250,4 +249,13 @@ test("private-only blocks become session rules limited to private tabs", () => {
   assert.deepEqual(privateRules(base, emptyState(), priv, [], now), [], "no private tabs, no rules");
   const regularBlocked = visit(base, emptyState(), "https://reddit.com/", T0);
   assert.deepEqual(privateRules(base, regularBlocked, priv, [7], now), [], "regular rules already cover it");
+});
+
+test("the r/cfb and r/nfl exceptions come preloaded but off", () => {
+  const defaults = defaultSettings(0);
+  assert.deepEqual(defaults.exceptions.map((ex) => `${ex.domain}${ex.path}`), ["reddit.com/r/cfb", "reddit.com/r/nfl"]);
+  assert.ok(defaults.exceptions.every((ex) => !ex.enabled));
+  const sat = at(2026, 9, 5, 14, 0);
+  const blocked = { timers: {}, focus: { startedAt: sat, until: sat + 60 * MIN, endRequestedAt: null } };
+  assert.equal(blockingEntry(defaults, blocked, "https://reddit.com/r/cfb", sat).id, REDDIT);
 });

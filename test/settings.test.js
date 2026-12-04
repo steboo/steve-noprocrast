@@ -133,3 +133,9 @@ test("older exports with the removed visit time countdown option still import", 
   older.prefs.revealVisitTime = true;
   assert.equal("revealVisitTime" in importSettings(exportSettings(older, 1), 2).prefs, false);
 });
+
+test("older exports with the removed Focus Now exceptions option still import", () => {
+  const older = structuredClone(base);
+  older.prefs.focusOverridesExceptions = true;
+  assert.equal("focusOverridesExceptions" in importSettings(exportSettings(older, 1), 2).prefs, false);
+});

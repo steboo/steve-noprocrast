@@ -8,7 +8,7 @@ import {
 import { GROUP_CUSTOM, GROUP_GAMES, GROUP_NEWS, GROUP_SOCIAL, NEVER_BLOCKED } from "../background/rules.js";
 import { isExceptionOpen, nextOpening } from "../background/schedule.js";
 
-const NAME = "Steve's noprocrast";
+const NAME = "Steve's Noprocrast";
 const GROUPS = [[GROUP_SOCIAL, "Social media"], [GROUP_NEWS, "News and sports"], [GROUP_GAMES, "Games"], [GROUP_CUSTOM, "Your sites"]];
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const root = document.getElementById("root");
@@ -313,7 +313,6 @@ function draw() {
     h("h2", {}, "Focus Now"),
     checkbox("pref-end-early", settings.prefs.allowEndEarly, "Allow ending Focus Now early", null, setPref("allowEndEarly")),
     settings.prefs.allowEndEarly && checkbox("pref-friction", settings.prefs.focusFriction, "Ending Focus Now early takes a typed phrase and a 5-second wait", null, setPref("focusFriction")),
-    checkbox("pref-override", settings.prefs.focusOverridesExceptions, "Focus Now blocks game-day exceptions too", "Off: exceptions stay open during Focus Now.", setPref("focusOverridesExceptions")),
     h("h2", {}, "Display"),
     checkbox("pref-badge", settings.prefs.showBadge, "Show time left on the toolbar button", "Counts down during a block or Focus Now. Uses a little more battery.", setPref("showBadge")),
     backupSection(),

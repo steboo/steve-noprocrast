@@ -5,7 +5,7 @@ import * as schedule from "../src/background/schedule.js";
 import { defaultExceptions } from "../src/background/rules.js";
 
 const { inSeason, isExceptionOpen, nextExceptionChange, nextOpening } = schedule;
-const [cfb, nfl] = defaultExceptions(0);
+const [cfb, nfl] = defaultExceptions(0).map((ex) => ({ ...ex, enabled: true }));
 
 test("season that spans the new year", () => {
   const season = { start: "09-01", end: "01-10" };

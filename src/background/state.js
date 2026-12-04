@@ -106,8 +106,8 @@ export function normalizeState(settings, state, now) {
   return { timers, focus };
 }
 
-export function openExceptions(settings, state, now) {
-  if (focusPhase(state.focus, now).active && settings.prefs.focusOverridesExceptions) return [];
+// Open exceptions apply during Focus Now too.
+export function openExceptions(settings, now) {
   return settings.exceptions.filter((ex) => isExceptionOpen(ex, now));
 }
 
@@ -197,7 +197,7 @@ export function computeDesiredState(settings, state, now) {
     if (blocked.has(entry.id)) rules.push(blockRule(entry));
   }
   if (blocked.size) {
-    for (const ex of openExceptions(settings, state, now)) rules.push(allowRule(ex));
+    for (const ex of openExceptions(settings, now)) rules.push(allowRule(ex));
   }
   return {
     rules,
@@ -211,7 +211,7 @@ export function computeDesiredState(settings, state, now) {
 export function blockingEntry(settings, state, url, now) {
   const u = parseUrl(url);
   if (!u) return null;
-  if (openExceptions(settings, state, now).some((ex) => exceptionMatches(ex, u))) return null;
+  if (openExceptions(settings, now).some((ex) => exceptionMatches(ex, u))) return null;
   const blocked = blockedEntries(settings, state, now);
   return settings.entries.find((e) => blocked.has(e.id) && entryMatches(e, u)) || null;
 }

@@ -134,7 +134,7 @@ async function refresh() {
   if (!data) return;
   const focus = focusPhase(data.state.focus, data.now);
   if (!focus.active && view === "phrase") view = "main";
-  const title = h("h1", {}, "Steve's noprocrast");
+  const title = h("h1", {}, "Steve's Noprocrast");
   const count = document.getElementById("count");
   if (focus.active && focus.ending && count) {
     count.textContent = countdown(focus.until - data.now);

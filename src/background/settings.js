@@ -11,7 +11,7 @@ export function defaultSettings(now) {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: now,
     shared: { maxVisit: 10, minAway: 120, updatedAt: now },
-    prefs: { showBadge: false, allowEndEarly: true, focusFriction: true, focusOverridesExceptions: false, updatedAt: now },
+    prefs: { showBadge: false, allowEndEarly: true, focusFriction: true, updatedAt: now },
     entries: defaultEntries(now),
     exceptions: defaultExceptions(now),
   };
@@ -123,7 +123,7 @@ export function validateSettings(s) {
   if (Number.isInteger(s.schemaVersion) && s.schemaVersion > SCHEMA_VERSION) throw new SettingsError("newer-version");
   check(s.schemaVersion === SCHEMA_VERSION);
   check(s.shared && isInt(s.shared.maxVisit, 1, MAX_MINUTES) && isInt(s.shared.minAway, 1, MAX_MINUTES));
-  check(s.prefs && isBool(s.prefs.focusFriction) && isBool(s.prefs.focusOverridesExceptions));
+  check(s.prefs && isBool(s.prefs.focusFriction));
   check(s.prefs.allowEndEarly === undefined || isBool(s.prefs.allowEndEarly));
   check(s.prefs.showBadge === undefined || isBool(s.prefs.showBadge));
   check(Array.isArray(s.entries) && s.entries.length <= 500);
@@ -142,7 +142,6 @@ export function validateSettings(s) {
       allowEndEarly: s.prefs.allowEndEarly ?? true,
       showBadge: s.prefs.showBadge ?? false,
       focusFriction: s.prefs.focusFriction,
-      focusOverridesExceptions: s.prefs.focusOverridesExceptions,
       updatedAt: time(s.prefs),
     },
     entries,

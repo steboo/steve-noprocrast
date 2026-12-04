@@ -31,7 +31,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] A site on its own timer is blocked on its own schedule and doesn't start or block the shared timer.
 - [ ] Turn on "Show time left on the toolbar button". During a block, the badge counts down each minute. When the block ends, the badge clears on time (within a few seconds), with nothing else open.
 - [ ] Turn it back off: the badge disappears right away.
-- [ ] With the badge option off, or with nothing blocked, `about:debugging` → This Firefox → Steve's noprocrast → Inspect shows no "tick" alarm (run `await browser.alarms.getAll()` in the console).
+- [ ] With the badge option off, or with nothing blocked, `about:debugging` → This Firefox → Steve's Noprocrast → Inspect shows no "tick" alarm (run `await browser.alarms.getAll()` in the console).
 
 ### Restart
 - [ ] **Restart mid-block.** While blocked, quit Firefox completely and reopen it. Blocked sites are still blocked with the same end time, and (if the badge option is on) the badge comes back within a minute.
@@ -39,6 +39,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Restart after the block should have ended: everything is open.
 
 ### Game-day exceptions
+- [ ] On a fresh install, r/cfb and r/nfl are listed in Settings but switched off. Turn r/cfb on for the checks below.
 - [ ] **r/cfb allowed while reddit is blocked.** During an open window (a Saturday in season, or the temporary exception), with reddit blocked: reddit.com/r/cfb loads on www., old., and new. reddit.
 - [ ] r/cfbmemes stays blocked.
 - [ ] **r/cfb → r/all is caught.** From r/cfb, click through to r/all (or the reddit logo): the tab switches to the blocked page.
@@ -47,7 +48,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Focus Now
 - [ ] Focus Now 30 min blocks every enabled site; with the badge option on, the badge is blue.
-- [ ] r/cfb stays open during Focus Now with "Focus Now blocks game-day exceptions too" off, and is blocked with it on.
+- [ ] During an open game-day window, r/cfb stays open during Focus Now while the rest of reddit is blocked.
 - [ ] **End early:** "End early" asks for the phrase. "Procrastinate" stays off until the phrase matches. After 5 seconds Focus ends, even if the popup was closed during the wait.
 - [ ] "Keep focusing" during the wait cancels it.
 - [ ] With the phrase-and-wait setting off, "End early" ends Focus at once.
@@ -93,5 +94,5 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 ## Across devices
 
 - [ ] **Export on Mac → import on Android.** On the Mac, change a few things (shared timer to 15 / 90, youtube.com/shorts on its own timer, a custom site, a new exception), then Settings → Export settings. Copy the file to the phone. On Android, Settings → Import settings… → pick the file → Replace. Every change shows up. If the custom site needs permission, the message says so and "Give permission" works.
-- [ ] Importing a file that isn't an export shows "That file isn't a settings export from Steve's noprocrast."
+- [ ] Importing a file that isn't an export shows "That file isn't a settings export from Steve's Noprocrast."
 - [ ] Two desktops with Firefox Sync on: a change on one appears on the other after Firefox syncs. Timers and Focus Now don't follow.

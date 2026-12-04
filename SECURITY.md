@@ -1,6 +1,6 @@
 # Security
 
-Steve's noprocrast follows least privilege: it asks only for the permissions it needs, and it doesn't send your data anywhere.
+Steve's Noprocrast follows least privilege: it asks only for the permissions it needs, and it doesn't send your data anywhere.
 
 ## Permissions
 

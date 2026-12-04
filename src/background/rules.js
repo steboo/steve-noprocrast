@@ -115,13 +115,14 @@ export function defaultEntries(now) {
 
 const FRI = 5, SAT = 6, SUN = 0, MON = 1, THU = 4;
 
+// Examples to switch on in Settings; they start off.
 export function defaultExceptions(now) {
   return [
     {
       id: 1,
       domain: "reddit.com",
       path: "/r/cfb",
-      enabled: true,
+      enabled: false,
       season: { start: "09-01", end: "01-10" },
       windows: [
         { day: FRI, start: "17:00", end: "23:59" },
@@ -133,7 +134,7 @@ export function defaultExceptions(now) {
       id: 2,
       domain: "reddit.com",
       path: "/r/nfl",
-      enabled: true,
+      enabled: false,
       season: { start: "09-01", end: "02-15" },
       windows: [
         { day: SUN, start: "00:00", end: "23:59" },

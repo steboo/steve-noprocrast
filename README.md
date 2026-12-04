@@ -1,4 +1,4 @@
-# Steve's noprocrast
+# Steve's Noprocrast
 
 A small Firefox extension for procrastinators. Your first visit to a site on your list starts a timer, 10 minutes by default. When it runs out, the extension blocks every site on the list for a set time, 2 hours by default, then lets you back in. Both times are configurable.
 
@@ -13,7 +13,7 @@ Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on A
 - **Shared timer.** Your first visit to any site on the shared timer starts your visit time (10 minutes by default). It runs on the clock, not on time spent on the site. When it ends, every site on the shared timer is blocked (2 hours by default). The next visit after the block starts a new visit time.
 - **Own timer.** Any site can have its own visit time and block length instead, separate from the shared timer.
 - **Focus Now.** Blocks every enabled site for 30 minutes to 4 hours, or a custom time. By default you can end it early by typing a phrase and waiting 5 seconds. Settings can turn off ending early, or the phrase and wait.
-- **Game-day exceptions.** Let specific pages through at set times, even while the rest of the site is blocked. The defaults allow r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays, Monday nights, and Thursday nights. Times use the device's clock.
+- **Game-day exceptions.** Let specific pages through at set times, even while the rest of the site is blocked. Two come set up but switched off: r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays, Monday nights, and Thursday nights. Open exceptions also apply during Focus Now. Times use the device's clock.
 - **Blocked page.** A blocked site shows a quiet page with when it comes back. Tabs already open on a site are switched to this page when the block starts.
 - **Private windows.** Blocks and Focus Now apply in private windows too, if you allow the extension there. A visit in a private window uses a timer that's already running; otherwise it starts a separate timer that only affects private windows, is never saved to disk, and is forgotten once you close your last private window.
 
@@ -86,8 +86,8 @@ Firefox only installs extensions signed by Mozilla. `npm run sign` submits the b
 
 Firefox doesn't run extensions in private windows unless you allow it.
 
-- **Desktop:** `about:addons` → Steve's noprocrast → **Run in Private Windows** → Allow.
-- **Android:** Settings → Extensions → Steve's noprocrast → turn on **Run in private browsing** (some versions call it **Allow in private browsing**).
+- **Desktop:** `about:addons` → Steve's Noprocrast → **Run in Private Windows** → Allow.
+- **Android:** Settings → Extensions → Steve's Noprocrast → turn on **Run in private browsing** (some versions call it **Allow in private browsing**).
 
 ## Releasing an update
 

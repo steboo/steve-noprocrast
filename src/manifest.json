@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Steve's noprocrast",
+  "name": "Steve's Noprocrast",
   "version": "1.0.0",
   "description": "For procrastinators: blocks habit sites when your visit time runs out. Includes game-day exceptions and a Focus Now button.",
   "icons": {
@@ -8,7 +8,7 @@
     "96": "icons/icon.svg"
   },
   "action": {
-    "default_title": "Steve's noprocrast",
+    "default_title": "Steve's Noprocrast",
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg"
   },

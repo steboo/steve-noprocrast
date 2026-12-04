@@ -3,7 +3,7 @@ import { backAt, duration } from "../ui/format.js";
 import { blockedEntries } from "../background/state.js";
 import { viewState } from "../ui/sites.js";
 
-const SENTENCE = "Steve's noprocrast is temporarily blocking this site to help you stay productive.";
+const SENTENCE = "Steve's Noprocrast is temporarily blocking this site to help you stay productive.";
 const id = Number(new URLSearchParams(location.search).get("e"));
 const root = document.getElementById("root");
 

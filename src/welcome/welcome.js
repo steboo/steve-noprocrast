@@ -66,16 +66,16 @@ async function done() {
 function draw() {
   const where = android ? "browsing" : "windows";
   const privateSteps = android
-    ? [" Settings → Extensions → Steve's noprocrast → turn on ", h("b", {}, "Run in private browsing"), "."]
-    : [" ", h("code", {}, "about:addons"), " → Steve's noprocrast → ", h("b", {}, "Run in Private Windows"), " → Allow."];
+    ? [" Settings → Extensions → Steve's Noprocrast → turn on ", h("b", {}, "Run in private browsing"), "."]
+    : [" ", h("code", {}, "about:addons"), " → Steve's Noprocrast → ", h("b", {}, "Run in Private Windows"), " → Allow."];
   const settingsSteps = android
-    ? " Open Firefox's menu (⋮) → Extensions → Steve's noprocrast → Settings."
-    : [" Click the Extensions button (the puzzle piece) in the toolbar, then Steve's noprocrast, then ", h("b", {}, "Settings"), "."];
+    ? " Open Firefox's menu (⋮) → Extensions → Steve's Noprocrast → Settings."
+    : [" Click the Extensions button (the puzzle piece) in the toolbar, then Steve's Noprocrast, then ", h("b", {}, "Settings"), "."];
   render(root,
     h("header", {},
       h("img", { src: "../icons/icon.svg", alt: "" }),
       h("div", {},
-        h("h1", {}, "Welcome to Steve's noprocrast"),
+        h("h1", {}, "Welcome to Steve's Noprocrast"),
         h("p", {}, "Your first visit to a site on your list starts your visit time. When it runs out, those sites are blocked for a while, then open again."))),
     permissionNotice(),
     h("h2", {}, "Timer"),
