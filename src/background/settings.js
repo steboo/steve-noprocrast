@@ -11,7 +11,7 @@ export function defaultSettings(now) {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: now,
     shared: { maxVisit: 10, minAway: 120, updatedAt: now },
-    prefs: { revealVisitTime: false, focusFriction: true, focusOverridesExceptions: false, updatedAt: now },
+    prefs: { revealVisitTime: false, allowEndEarly: true, focusFriction: true, focusOverridesExceptions: false, updatedAt: now },
     entries: defaultEntries(now),
     exceptions: defaultExceptions(now),
   };
@@ -119,6 +119,7 @@ export function validateSettings(s) {
   check(s.schemaVersion === SCHEMA_VERSION);
   check(s.shared && isInt(s.shared.maxVisit, 1, MAX_MINUTES) && isInt(s.shared.minAway, 1, MAX_MINUTES));
   check(s.prefs && isBool(s.prefs.revealVisitTime) && isBool(s.prefs.focusFriction) && isBool(s.prefs.focusOverridesExceptions));
+  check(s.prefs.allowEndEarly === undefined || isBool(s.prefs.allowEndEarly));
   check(Array.isArray(s.entries) && s.entries.length <= 500);
   check(Array.isArray(s.exceptions) && s.exceptions.length <= 200);
   const entries = s.entries.map(cleanEntry);
@@ -133,6 +134,7 @@ export function validateSettings(s) {
     shared: { maxVisit: s.shared.maxVisit, minAway: s.shared.minAway, updatedAt: time(s.shared) },
     prefs: {
       revealVisitTime: s.prefs.revealVisitTime,
+      allowEndEarly: s.prefs.allowEndEarly ?? true,
       focusFriction: s.prefs.focusFriction,
       focusOverridesExceptions: s.prefs.focusOverridesExceptions,
       updatedAt: time(s.prefs),

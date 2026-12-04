@@ -11,7 +11,7 @@ Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on A
 - **Sites.** Each entry is a domain (covers all subdomains) or a domain plus a path, like `youtube.com/shorts`. Some are on by default; news and a few others are off until you turn them on. To add your own, type it into **Add site** in Settings; Firefox asks for permission for that one site.
 - **Shared timer.** Your first visit to any site on the shared timer starts your visit time (10 minutes by default). It runs on the clock, not on time spent on the site. When it ends, every site on the shared timer is blocked (2 hours by default). The next visit after the block starts a new visit time.
 - **Own timer.** Any site can have its own visit time and block length instead, separate from the shared timer.
-- **Focus now.** Blocks every enabled site for 30 minutes to 4 hours, or a custom time. By default, ending it early takes a typed phrase and a 60-second wait.
+- **Focus Now.** Blocks every enabled site for 30 minutes to 4 hours, or a custom time. By default you can end it early by typing a phrase and waiting 5 seconds. Settings can turn off ending early, or the phrase and wait.
 - **Game-day exceptions.** Let specific pages through at set times, even while the rest of the site is blocked. The defaults allow r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays, Monday nights, and Thursday nights. Times use the device's clock.
 - **Blocked page.** A blocked site shows a quiet page with when it comes back. Tabs already open on a site are switched to this page when the block starts.
 

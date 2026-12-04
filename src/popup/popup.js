@@ -53,7 +53,7 @@ function statusCard({ settings, state, now }) {
   if (focus.active) {
     const count = settings.entries.filter((e) => e.enabled).length;
     return h("div", { class: "status focus" },
-      h("div", { class: "big" }, `Focus now until ${when(focus.until, now)}`),
+      h("div", { class: "big" }, `Focus Now until ${when(focus.until, now)}`),
       h("div", { class: "small" }, `${duration(focus.until - now)} left · ${count === 1 ? "1 site is blocked" : `all ${count} sites are blocked`}`));
   }
   const blocked = blockedEntries(settings, state, now);
@@ -90,7 +90,7 @@ function permissionNotice() {
 
 function focusControls(active) {
   if (view === "custom") {
-    return [h("div", { class: "label" }, active ? "Extend" : "Focus now"),
+    return [h("div", { class: "label" }, active ? "Extend" : "Focus Now"),
       h("div", { class: "btns" },
         h("input", { id: "custom-min", type: "number", min: 1, max: 10080, value: customMinutes, oninput: (e) => { customMinutes = e.target.value; } }),
         h("span", {}, "minutes"),
@@ -101,7 +101,7 @@ function focusControls(active) {
         h("button", { onclick: () => { view = "main"; refresh(); } }, "Cancel"))];
   }
   const presets = active ? EXTEND : PRESETS;
-  return [h("div", { class: "label" }, active ? "Extend" : "Focus now"),
+  return [h("div", { class: "label" }, active ? "Extend" : "Focus Now"),
     h("div", { class: "btns" },
       presets.map(([minutes, label]) => h("button", { onclick: () => send({ type: "focus-start", minutes, extend: active }) }, label)),
       h("button", { onclick: () => { view = "custom"; refresh(); } }, "Custom…"))];
@@ -117,10 +117,10 @@ function endEarly(settings) {
 }
 
 function phraseView(data, focus) {
-  const start = h("button", { class: "primary", disabled: true, onclick: () => send({ type: "focus-end" }) }, "Start 60-second wait");
+  const start = h("button", { class: "primary", disabled: true, onclick: () => send({ type: "focus-end" }) }, "Procrastinate");
   return [
-    h("div", { class: "status focus" }, h("div", { class: "big" }, `Focus now until ${when(focus.until, data.now)}`)),
-    h("div", {}, "To end Focus now early, type:"),
+    h("div", { class: "status focus" }, h("div", { class: "big" }, `Focus Now until ${when(focus.until, data.now)}`)),
+    h("div", {}, "To end Focus Now early, type:"),
     h("div", { class: "phrase" }, PHRASE),
     h("input", { id: "phrase", type: "text", autocomplete: "off", spellcheck: false,
       oninput: (e) => { start.disabled = normalizeText(e.target.value) !== normalizeText(PHRASE); } }),
@@ -130,7 +130,7 @@ function phraseView(data, focus) {
 
 function countdownView(data, focus) {
   return h("div", { class: "status focus center" },
-    h("div", { class: "small" }, "Focus now ends in"),
+    h("div", { class: "small" }, "Focus Now ends in"),
     h("div", { class: "count", id: "count" }, countdown(focus.until - data.now)),
     h("div", { class: "small" }, "You can close this. The wait keeps going."),
     h("div", { class: "btns center", style: "margin-top:10px" },
@@ -154,7 +154,7 @@ async function refresh() {
     renderIfChanged(root, title, statusCard(data), permissionNotice(), focusControls(focus.active),
       h("div", { class: "foot" },
         h("button", { class: "link", onclick: openSettings }, "Settings"),
-        focus.active && h("button", { class: "link", onclick: () => endEarly(data.settings) }, "End early")));
+        focus.active && data.settings.prefs.allowEndEarly && h("button", { class: "link", onclick: () => endEarly(data.settings) }, "End early")));
   }
 }
 

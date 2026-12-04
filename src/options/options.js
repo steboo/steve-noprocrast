@@ -191,8 +191,7 @@ function editForm(draft) {
     h("span", { class: "lab" }, "Site"),
     h("span", {},
       h("input", { id: "ex-domain", type: "text", class: "domain", value: draft.domain, oninput: (e) => { draft.domain = e.target.value; } }), " ",
-      h("input", { id: "ex-path", type: "text", class: "path", value: draft.path, placeholder: "/r/cfb", oninput: (e) => { draft.path = e.target.value; } }), " ",
-      h("span", { class: "help" }, "Matches /r/cfb and pages under it, not /r/cfbmemes.")),
+      h("input", { id: "ex-path", type: "text", class: "path", value: draft.path, placeholder: "/r/cfb", oninput: (e) => { draft.path = e.target.value; } })),
     h("span", { class: "lab" }, "Season"),
     h("span", {}, seasonPicker(draft, "start"), " to ", seasonPicker(draft, "end"), " ", h("span", { class: "help" }, "Can run past New Year.")),
     h("span", { class: "lab" }, "Each week"),
@@ -310,14 +309,14 @@ function backupSection() {
     onchange: (e) => { if (e.target.files[0]) readImport(e.target.files[0]); e.target.value = ""; } });
   return [
     h("h2", {}, "Backup and sync"),
-    h("p", { class: "help" }, "Settings are your sites, timers, exceptions, and the options on this page. Running timers and Focus now always stay on each device."),
+    h("p", { class: "help" }, "Settings are your sites, timers, exceptions, and the options on this page. Running timers and Focus Now always stay on each device."),
     h("div", { class: "inline" }, h("button", { onclick: exportNow }, "Export settings"), h("button", { onclick: () => file.click() }, "Import settings…"), file),
     pendingImport && h("div", { class: "confirm" }, "Replace your current settings with the ones in this file? ",
       h("button", { class: "primary", onclick: applyImport }, "Replace"),
       h("button", { onclick: () => { pendingImport = null; draw(); } }, "Cancel")),
     backupMessage && h("p", { class: backupMessage.startsWith("Settings imported") ? "help" : "warn" }, backupMessage),
     checkbox("sync", !!device.syncEnabled, "Sync settings with Firefox Sync",
-      "Desktop only. Firefox for Android keeps these settings on the phone and doesn't sync them (Mozilla bug 1625257). To move settings to Android, use Export and Import.",
+      "Desktop only.",
       (on) => { device = { ...device, syncEnabled: on }; browser.storage.local.set({ device }); }),
   ];
 }
@@ -328,13 +327,14 @@ function draw() {
     sharedSection(),
     sitesSection(),
     exceptionsSection(),
-    h("h2", {}, "Focus now"),
-    checkbox("pref-friction", settings.prefs.focusFriction, "Ending Focus now early takes a typed phrase and a 60-second wait", null, setPref("focusFriction")),
-    checkbox("pref-override", settings.prefs.focusOverridesExceptions, "Focus now blocks game-day exceptions too", "Off: exceptions stay open during Focus now.", setPref("focusOverridesExceptions")),
+    h("h2", {}, "Focus Now"),
+    checkbox("pref-end-early", settings.prefs.allowEndEarly, "Allow ending Focus Now early", null, setPref("allowEndEarly")),
+    settings.prefs.allowEndEarly && checkbox("pref-friction", settings.prefs.focusFriction, "Ending Focus Now early takes a typed phrase and a 5-second wait", null, setPref("focusFriction")),
+    checkbox("pref-override", settings.prefs.focusOverridesExceptions, "Focus Now blocks game-day exceptions too", "Off: exceptions stay open during Focus Now.", setPref("focusOverridesExceptions")),
     h("h2", {}, "Display"),
     checkbox("pref-reveal", settings.prefs.revealVisitTime, "Show the visit time countdown", "Shows time left on the toolbar button and in the popup while visit time is running.", setPref("revealVisitTime")),
     backupSection(),
-    h("footer", {}, `${NAME} ${version} · This extension makes no network requests. Settings leave this device only if you turn on Firefox Sync above.`));
+    h("footer", {}, `${NAME} ${version}`));
 }
 
 async function start() {

@@ -16,7 +16,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Adding `hckrnews.com` prompts for that domain only and lists it under "Your sites". Typing `https://www.Example.com/Foo/` adds `example.com/foo`.
 
 ### Timers
-- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page with "Shared timer", and the badge shows time left.
+- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page, and the badge shows time left.
 - [ ] **Open tabs move when a block starts.** Before the visit time ends, open x.com and reddit.com in two more tabs. When it ends, every tab switches to the blocked page without being touched.
 - [ ] **No flash of content.** While blocked, type reddit.com in the address bar: the blocked page appears with no reddit content first.
 - [ ] **Links from other sites.** While blocked, click a reddit link from a search results page: the blocked page appears (not an error page).
@@ -37,16 +37,17 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] With reddit not blocked, browsing r/cfb during an open window doesn't start the shared visit time (turn on "Show the visit time countdown" to check).
 - [ ] Settings shows "Open now" during the window and "Next: …" outside it.
 
-### Focus now
-- [ ] Focus now 30 min blocks every enabled site; the badge is blue.
-- [ ] r/cfb stays open during Focus now with "Focus now blocks game-day exceptions too" off, and is blocked with it on.
-- [ ] **End early:** "End early" asks for the phrase. The button stays off until the phrase matches. After 60 seconds Focus ends, even if the popup was closed during the wait.
+### Focus Now
+- [ ] Focus Now 30 min blocks every enabled site; the badge is blue.
+- [ ] r/cfb stays open during Focus Now with "Focus Now blocks game-day exceptions too" off, and is blocked with it on.
+- [ ] **End early:** "End early" asks for the phrase. "Procrastinate" stays off until the phrase matches. After 5 seconds Focus ends, even if the popup was closed during the wait.
 - [ ] "Keep focusing" during the wait cancels it.
-- [ ] With the friction setting off, "End early" ends Focus at once.
+- [ ] With the phrase-and-wait setting off, "End early" ends Focus at once.
+- [ ] With "Allow ending Focus Now early" off, the popup has no "End early" link, and the phrase-and-wait setting is hidden.
 - [ ] "+30 min" adds to the current end time.
 
 ### Yahoo
-- [ ] Turn on yahoo.com and start Focus now. www.yahoo.com and sports.yahoo.com are blocked; mail.yahoo.com and login.yahoo.com load normally.
+- [ ] Turn on yahoo.com and start Focus Now. www.yahoo.com and sports.yahoo.com are blocked; mail.yahoo.com and login.yahoo.com load normally.
 
 ### Private windows
 - [ ] With "Run in Private Windows" allowed, a blocked site is blocked in a private window too.
@@ -58,7 +59,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 Load with `npm run start:android`, or install the signed `.xpi` from file (see README).
 
-- [ ] **First check: the blocked page loads.** Start Focus now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
+- [ ] **First check: the blocked page loads.** Start Focus Now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
 - [ ] Settings shows no "Needs permission" rows, or "Give permission" fixes them.
 - [ ] Visit time becomes a block, as on desktop.
 - [ ] Open tabs move to the blocked page when a block starts. Background tabs Firefox has unloaded may only switch when you open them; that's expected.
@@ -66,7 +67,7 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 - [ ] r/cfb is allowed on a Saturday (or temporary exception) while reddit is blocked.
 - [ ] Force-stop Firefox mid-block (Android Settings → Apps → Firefox → Force stop), reopen: still blocked.
 - [ ] Leave the phone idle past the end of a block; on wake, the site is open again within a minute of using Firefox.
-- [ ] Focus now and ending it early work from the menu's extension entry.
+- [ ] Focus Now and ending it early work from the menu's extension entry.
 - [ ] The Sync checkbox reads "Desktop only".
 
 ## Windows (Firefox desktop)
@@ -81,4 +82,4 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 
 - [ ] **Export on Mac → import on Android.** On the Mac, change a few things (shared timer to 15 / 90, youtube.com/shorts on its own timer, a custom site, a new exception), then Settings → Export settings. Copy the file to the phone. On Android, Settings → Import settings… → pick the file → Replace. Every change shows up. If the custom site needs permission, the message says so and "Give permission" works.
 - [ ] Importing a file that isn't an export shows "That file isn't a settings export from Steve's noprocrast."
-- [ ] Two desktops with Firefox Sync on: a change on one appears on the other after Firefox syncs. Timers and Focus now don't follow.
+- [ ] Two desktops with Firefox Sync on: a change on one appears on the other after Firefox syncs. Timers and Focus Now don't follow.

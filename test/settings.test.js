@@ -83,3 +83,13 @@ test("sync items round trip and stay under the per-item limit", () => {
 test("export file name uses the local date", () => {
   assert.equal(exportFileName(new Date(2026, 11, 4, 23, 30).getTime()), "steve-noprocrast-settings-2026-12-04.json");
 });
+
+test("ending Focus Now early is allowed by default, including in older exports", () => {
+  assert.equal(base.prefs.allowEndEarly, true);
+  const older = structuredClone(base);
+  delete older.prefs.allowEndEarly;
+  assert.equal(importSettings(exportSettings(older, 1), 2).prefs.allowEndEarly, true);
+  const off = structuredClone(base);
+  off.prefs.allowEndEarly = false;
+  assert.equal(importSettings(exportSettings(off, 1), 2).prefs.allowEndEarly, false);
+});

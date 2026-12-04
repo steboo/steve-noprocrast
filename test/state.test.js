@@ -101,7 +101,7 @@ test("clock moved backward never leaves more time than configured", () => {
   assert.equal(focus.until - earlier, 60 * MIN);
 });
 
-test("Focus now blocks every enabled entry on top of a timer", () => {
+test("Focus Now blocks every enabled entry on top of a timer", () => {
   const state = { timers: {}, focus: { startedAt: T0, until: T0 + 30 * MIN, endRequestedAt: null } };
   const blocked = blockedEntries(base, state, T0 + MIN);
   assert.equal(blocked.size, base.entries.filter((e) => e.enabled).length);
@@ -109,14 +109,14 @@ test("Focus now blocks every enabled entry on top of a timer", () => {
   assert.equal(recordVisit(base, state, "https://reddit.com/", T0 + MIN), null, "a blocked visit doesn't start a timer");
 });
 
-test("when a timer block outlasts Focus now, the timer is the reason", () => {
+test("when a timer block outlasts Focus Now, the timer is the reason", () => {
   let state = visit(base, emptyState(), "https://reddit.com/", T0);
   state = { ...state, focus: { startedAt: T0 + 10 * MIN, until: T0 + 40 * MIN, endRequestedAt: null } };
   const p = blockedEntries(base, state, T0 + 20 * MIN).get(REDDIT);
   assert.deepEqual(p, { reason: "shared", until: T0 + 130 * MIN });
 });
 
-test("ending Focus now early waits 60 seconds", () => {
+test("ending Focus Now early waits 60 seconds", () => {
   const requested = T0 + 5 * MIN;
   const state = { timers: {}, focus: { startedAt: T0, until: T0 + 60 * MIN, endRequestedAt: requested } };
   assert.equal(blockedEntries(base, state, requested + FOCUS_END_WAIT_MS - 1).get(REDDIT).reason, "focus");
@@ -163,7 +163,7 @@ test("visits during an open exception don't start a timer", () => {
   assert.ok(recordVisit(base, emptyState(), "https://www.reddit.com/r/cfb", at(2026, 9, 9, 14, 0)));
 });
 
-test("Focus now overrides exceptions only when the setting is on", () => {
+test("Focus Now overrides exceptions only when the setting is on", () => {
   const sat = at(2026, 9, 5, 14, 0);
   const state = { timers: {}, focus: { startedAt: sat, until: sat + 60 * MIN, endRequestedAt: null } };
   assert.equal(blockingEntry(base, state, "https://reddit.com/r/cfb", sat), null);

@@ -2,7 +2,7 @@ import { NEVER_BLOCKED } from "./rules.js";
 import { isExceptionOpen, nextExceptionChange } from "./schedule.js";
 
 export const SHARED = "shared";
-export const FOCUS_END_WAIT_MS = 60_000;
+export const FOCUS_END_WAIT_MS = 5_000;
 export const BLOCKED_PAGE = "/blocked/blocked.html";
 export const EXCEPTION_RULE_BASE = 100_000;
 const MIN = 60_000;
@@ -112,7 +112,7 @@ export function openExceptions(settings, state, now) {
 }
 
 // For each enabled entry that is blocked: why, and until when. When both a timer and
-// Focus now apply, the one that ends last wins.
+// Focus Now apply, the one that ends last wins.
 export function blockedEntries(settings, state, now) {
   const focus = focusPhase(state.focus, now);
   const focusUntil = focus.active ? focus.until : null;

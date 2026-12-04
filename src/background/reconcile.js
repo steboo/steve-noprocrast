@@ -109,7 +109,7 @@ export async function handleFocus(message) {
     const running = focus && focus.endRequestedAt == null ? focus.until : null;
     const until = message.extend && running ? running + minutes * MIN : Math.max(running ?? 0, now + minutes * MIN);
     focus = { startedAt: now, until, endRequestedAt: null };
-  } else if (message.type === "focus-end" && focus) {
+  } else if (message.type === "focus-end" && focus && settings.prefs.allowEndEarly) {
     focus = settings.prefs.focusFriction ? { ...focus, endRequestedAt: focus.endRequestedAt ?? now } : null;
   } else if (message.type === "focus-keep" && focus) {
     focus = { ...focus, endRequestedAt: null };

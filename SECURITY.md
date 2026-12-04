@@ -7,8 +7,8 @@ Steve's noprocrast follows least privilege: it asks only for the permissions it 
 | Permission | Why |
 |---|---|
 | `declarativeNetRequest` | Blocks sites. While a site is blocked, a rule redirects its top-level page loads to the extension's blocked page. Exceptions are higher-priority allow rules. Firefox evaluates the rules; the extension never sees the requests. Firefox describes this permission as "Block content on any page". |
-| `storage` | Saves settings, timer start times, and Focus now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. |
-| `alarms` | Wakes the background script when a timer, Focus now, or an exception window changes, plus once a minute as a safety net. |
+| `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. |
+| `alarms` | Wakes the background script when a timer, Focus Now, or an exception window changes, plus once a minute as a safety net. |
 | Host permissions for default-on sites | Lets the extension see the address of tabs on those sites, so it can count a visit, catch in-app navigation (for example r/cfb → r/all), and move already-open tabs to the blocked page when a block starts. Also required for redirect rules. |
 | Optional host permissions | Default-off sites, and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
 
@@ -26,7 +26,7 @@ The extension's code makes no network requests: no `fetch`, XHR, WebSocket, anal
 
 The manifest declares `data_collection_permissions: none`, so the install prompt says the extension doesn't collect data.
 
-If you turn on Firefox Sync in Settings, Firefox (not the extension) syncs your settings through your Mozilla account. Timers and Focus now are never synced.
+If you turn on Firefox Sync in Settings, Firefox (not the extension) syncs your settings through your Mozilla account. Timers and Focus Now are never synced.
 
 ## Updates
 
@@ -36,7 +36,7 @@ The manifest has no `update_url`, so the extension never points Firefox at a thi
 
 `blocked/blocked.html` is listed in `web_accessible_resources` with `matches: ["*://*/*"]`. Firefox requires a redirect target to be web-accessible to both the blocked site and the page that started the navigation (for example, a search result you clicked). Listing only the blocked sites would break redirects from links on other sites.
 
-The page shows only the site name, the reason, and the time it comes back. A web page would need your install's random extension UUID to load it, and it couldn't read it if it did.
+The page shows only the site name and the time it comes back. A web page would need your install's random extension UUID to load it, and it couldn't read it if it did.
 
 ## Dependencies
 
