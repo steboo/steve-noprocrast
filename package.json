@@ -1,0 +1,22 @@
+{
+  "name": "steve-noprocrast",
+  "version": "1.0.0",
+  "description": "Firefox extension that adds friction to habit sites: a short allowance, then a pause.",
+  "license": "MPL-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "web-ext lint --source-dir src --warnings-as-errors",
+    "test": "node --test \"test/*.test.js\"",
+    "build": "web-ext build --source-dir src --artifacts-dir dist --overwrite-dest",
+    "start:mac": "web-ext run --source-dir src --target firefox-desktop",
+    "start:android": "web-ext run --source-dir src --target firefox-android --firefox-apk org.mozilla.firefox --adb-device \"$ADB_DEVICE\"",
+    "sign": "web-ext sign --source-dir src --channel unlisted --artifacts-dir dist"
+  },
+  "devDependencies": {
+    "web-ext": "10.9.0"
+  }
+}

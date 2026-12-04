@@ -1,0 +1,85 @@
+import "./helpers.js";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  addEntry, defaultSettings, exportFileName, exportSettings, fromSyncItems, importSettings,
+  normalizePattern, originsFor, toSyncItems, validateSettings, SettingsError,
+} from "../src/background/settings.js";
+
+const base = defaultSettings(1000);
+
+test("defaults validate", () => {
+  assert.deepEqual(validateSettings(base), base);
+});
+
+test("export/import round trip", () => {
+  let s = addEntry(base, "https://www.Example.com/Feed/", 2000);
+  s = { ...s, shared: { ...s.shared, maxVisit: 5, minAway: 90 } };
+  const text = exportSettings(s, 3000);
+  const back = importSettings(text, 4000);
+  assert.deepEqual({ ...back, updatedAt: 0 }, { ...s, updatedAt: 0 });
+  assert.equal(back.updatedAt, 4000);
+});
+
+test("import rejects bad files with a reason", () => {
+  const code = (text) => {
+    try {
+      importSettings(text, 1);
+    } catch (e) {
+      assert.ok(e instanceof SettingsError);
+      return e.code;
+    }
+    return "accepted";
+  };
+  assert.equal(code("not json"), "invalid-file");
+  assert.equal(code(JSON.stringify({ format: "other", settings: base })), "invalid-file");
+  const newer = { format: "steve-noprocrast-settings", settings: { ...base, schemaVersion: 99 } };
+  assert.equal(code(JSON.stringify(newer)), "newer-version");
+  const badWindow = structuredClone(base);
+  badWindow.exceptions[0].windows[0].start = "25:00";
+  assert.equal(code(exportSettings(badWindow, 1)), "invalid-file");
+  const dupe = structuredClone(base);
+  dupe.entries.push({ ...dupe.entries[0], id: 5000 });
+  assert.equal(code(exportSettings(dupe, 1)), "invalid-file");
+});
+
+test("import drops unknown fields", () => {
+  const s = structuredClone(base);
+  s.entries[0].script = "alert(1)";
+  s.extra = true;
+  const back = importSettings(exportSettings(s, 1), 2);
+  assert.equal("script" in back.entries[0], false);
+  assert.equal("extra" in back, false);
+});
+
+test("normalizing typed sites", () => {
+  assert.equal(normalizePattern("https://www.Example.com/Foo/?x=1"), "example.com/foo");
+  assert.equal(normalizePattern("news.ycombinator.com"), "news.ycombinator.com");
+  assert.equal(normalizePattern("localhost"), null);
+  assert.equal(normalizePattern("exa mple.com"), null);
+  assert.equal(normalizePattern(""), null);
+  assert.deepEqual(originsFor("youtube.com/shorts"), ["*://*.youtube.com/*"]);
+});
+
+test("adding sites", () => {
+  const s = addEntry(base, "example.com", 5);
+  const e = s.entries.at(-1);
+  assert.equal(e.id, 1000);
+  assert.equal(e.builtin, false);
+  assert.equal(addEntry(s, "example.org", 6).entries.at(-1).id, 1001);
+  assert.throws(() => addEntry(s, "www.example.com", 7), { code: "duplicate-site" });
+  assert.throws(() => addEntry(s, "nope", 7), { code: "invalid-site" });
+});
+
+test("sync items round trip and stay under the per-item limit", () => {
+  const items = toSyncItems(base);
+  for (const [key, value] of Object.entries(items)) {
+    assert.ok(key.length + JSON.stringify(value).length < 8192, key);
+  }
+  assert.deepEqual(fromSyncItems(structuredClone(items)), base);
+  assert.equal(fromSyncItems({}), null);
+});
+
+test("export file name uses the local date", () => {
+  assert.equal(exportFileName(new Date(2026, 11, 4, 23, 30).getTime()), "steve-noprocrast-settings-2026-12-04.json");
+});

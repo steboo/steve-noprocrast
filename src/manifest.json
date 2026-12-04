@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "Steve's noprocrast",
+  "version": "1.0.0",
+  "description": "For procrastinators: blocks habit sites when your visit time runs out. Includes game-day exceptions and a Focus now button.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "action": {
+    "default_title": "Steve's noprocrast",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "background": {
+    "scripts": [
+      "background/main.js"
+    ],
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.reddit.com/*",
+    "*://*.redd.it/*",
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.facebook.com/*",
+    "*://*.instagram.com/*",
+    "*://*.threads.com/*",
+    "*://*.threads.net/*",
+    "*://*.tiktok.com/*",
+    "*://*.bsky.app/*",
+    "*://*.tumblr.com/*",
+    "*://*.pinterest.com/*",
+    "*://*.9gag.com/*",
+    "*://*.imgur.com/*",
+    "*://*.youtube.com/*",
+    "*://*.linkedin.com/*"
+  ],
+  "optional_host_permissions": [
+    "*://*.twitch.tv/*",
+    "*://*.quora.com/*",
+    "*://*.cnbc.com/*",
+    "*://*.yahoo.com/*",
+    "*://*.msn.com/*",
+    "*://*.cnn.com/*",
+    "*://*.foxnews.com/*",
+    "*://*.nbcnews.com/*",
+    "*://*.cbsnews.com/*",
+    "*://*.abcnews.go.com/*",
+    "*://*.nytimes.com/*",
+    "*://*.washingtonpost.com/*",
+    "*://*.wsj.com/*",
+    "*://*.usatoday.com/*",
+    "*://*.apnews.com/*",
+    "*://*.reuters.com/*",
+    "*://*.bloomberg.com/*",
+    "*://*.bbc.com/*",
+    "*://*.bbc.co.uk/*",
+    "*://*.theguardian.com/*",
+    "*://*.huffpost.com/*",
+    "*://*.dailymail.co.uk/*",
+    "*://*.news.google.com/*",
+    "*://*.espn.com/*",
+    "*://*/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked/blocked.html"
+      ],
+      "matches": [
+        "*://*/*"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "steve-noprocrast@local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}
