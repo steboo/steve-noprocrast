@@ -32,7 +32,7 @@ test("shared timer: idle → visit time → blocked → idle", () => {
   assert.deepEqual(blockedIds(base, state, T0 + 9 * MIN), []);
   const blocked = blockedIds(base, state, T0 + 10 * MIN);
   assert.ok(blocked.includes(REDDIT) && blocked.includes(X) && blocked.includes(SHORTS));
-  assert.ok(!blocked.includes(idOf(base, "youtube.com")), "disabled entries stay open");
+  assert.ok(!blocked.includes(idOf(base, "cnn.com")), "disabled entries stay open");
   assert.deepEqual(blockedIds(base, state, T0 + 130 * MIN - 1).length, blocked.length);
   assert.deepEqual(blockedIds(base, state, T0 + 130 * MIN), []);
   assert.deepEqual(normalizeState(base, state, T0 + 130 * MIN).timers, {});
@@ -55,11 +55,18 @@ test("a visit after the block ends starts a new visit time", () => {
 test("per-site timers are independent of the shared timer", () => {
   let settings = setEntryMode(base, SHORTS, "per-site", 1);
   settings = updateEntry(settings, SHORTS, (e) => ({ ...e, maxVisit: 2, minAway: 30 }), 1);
+  settings = updateEntry(settings, idOf(base, "youtube.com"), (e) => ({ ...e, enabled: false }), 1);
   let state = visit(settings, emptyState(), "https://www.youtube.com/shorts/abc", T0);
   assert.deepEqual(Object.keys(state.timers), [`site:${SHORTS}`]);
   assert.deepEqual(blockedIds(settings, state, T0 + 2 * MIN), [SHORTS]);
   assert.equal(blockingEntry(settings, normalizeState(settings, state, T0 + 3 * MIN), "https://reddit.com/", T0 + 3 * MIN), null);
   assert.deepEqual(blockedIds(settings, state, T0 + 32 * MIN), []);
+});
+
+test("a URL matching a shared and a per-site entry starts both timers", () => {
+  const settings = setEntryMode(base, SHORTS, "per-site", 1);
+  const state = visit(settings, emptyState(), "https://www.youtube.com/shorts/abc", T0);
+  assert.deepEqual(Object.keys(state.timers).sort(), [`site:${SHORTS}`, "shared"].sort());
 });
 
 test("mix of shared and per-site entries", () => {

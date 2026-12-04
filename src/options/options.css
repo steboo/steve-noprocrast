@@ -52,11 +52,24 @@ p.warn {
 }
 
 .group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  padding: 8px 12px 4px;
+  padding: 9px 12px 7px;
   border-top: 1px solid var(--line);
+}
+
+.group .count {
+  font-weight: 400;
+}
+
+.group .all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .group:first-child {

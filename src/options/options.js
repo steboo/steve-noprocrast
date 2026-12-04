@@ -1,16 +1,16 @@
 import { h, render } from "../ui/dom.js";
+import { minutesInput } from "../ui/controls.js";
 import { clock, monthName, weekday } from "../ui/format.js";
+import { dropUnused, groupEntries, groupIsOn, requestAccess, toggleGroup } from "../ui/sites.js";
 import {
   addEntry, exportFileName, exportSettings, importSettings, normalizePattern, originsFor, setEntryMode, touch, updateEntry,
 } from "../background/settings.js";
-import { GROUP_CUSTOM, GROUP_NEWS, GROUP_SOCIAL, NEVER_BLOCKED } from "../background/rules.js";
+import { GROUP_CUSTOM, GROUP_GAMES, GROUP_NEWS, GROUP_SOCIAL, NEVER_BLOCKED } from "../background/rules.js";
 import { isExceptionOpen, nextOpening } from "../background/schedule.js";
 
 const NAME = "Steve's noprocrast";
-const MAX_MIN = 10080;
-const GROUPS = [[GROUP_SOCIAL, "Social and video"], [GROUP_NEWS, "News and sports"], [GROUP_CUSTOM, "Your sites"]];
+const GROUPS = [[GROUP_SOCIAL, "Social media"], [GROUP_NEWS, "News and sports"], [GROUP_GAMES, "Games"], [GROUP_CUSTOM, "Your sites"]];
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
-const required = new Set(browser.runtime.getManifest().host_permissions);
 const root = document.getElementById("root");
 
 let settings = null;
@@ -24,8 +24,6 @@ let pendingImport = null;
 let backupMessage = "";
 
 const plural = (n, one, many) => (n === 1 ? one : many);
-const groupOf = (e) => (e.group === GROUP_SOCIAL || e.group === GROUP_NEWS ? e.group : GROUP_CUSTOM);
-const originOf = (pattern) => originsFor(pattern)[0];
 
 async function save(next) {
   settings = next;
@@ -38,34 +36,13 @@ async function refreshGrants() {
   granted = new Map(settings.entries.map((e, i) => [e.id, results[i]]));
 }
 
-async function dropUnused(origin) {
-  if (required.has(origin) || settings.entries.some((e) => e.enabled && originOf(e.pattern) === origin)) return;
-  await browser.permissions.remove({ origins: [origin] }).catch(() => {});
-}
-
-function minutesInput(id, value, onValid) {
-  return h("input", {
-    id, type: "number", min: 1, max: MAX_MIN, value,
-    onchange: (e) => {
-      const n = Number(e.target.value);
-      if (Number.isInteger(n) && n >= 1 && n <= MAX_MIN) onValid(n);
-      else e.target.value = value;
-    },
-  });
-}
-
-// permissions.request must run directly inside the click handler.
-function requestAccess(pattern, then) {
-  browser.permissions.request({ origins: originsFor(pattern) }).then(then, () => then(false));
-}
-
 function onToggle(entry, checkbox) {
   if (!checkbox.checked) {
     save(updateEntry(settings, entry.id, (e) => ({ ...e, enabled: false }), Date.now()))
-      .then(() => dropUnused(originOf(entry.pattern)));
+      .then(() => dropUnused(settings, [entry.pattern]));
     return;
   }
-  requestAccess(entry.pattern, (ok) => {
+  requestAccess([entry.pattern], (ok) => {
     granted.set(entry.id, ok);
     if (ok) save(updateEntry(settings, entry.id, (e) => ({ ...e, enabled: true }), Date.now()));
     else draw();
@@ -77,7 +54,7 @@ function onAddSite() {
   siteError = !pattern ? "Enter a site like example.com or example.com/path."
     : settings.entries.some((e) => e.pattern === pattern) ? "That site is already in the list." : "";
   if (siteError) return draw();
-  requestAccess(pattern, (ok) => {
+  requestAccess([pattern], (ok) => {
     const next = addEntry(settings, pattern, Date.now());
     granted.set(next.entries.at(-1).id, ok);
     addValue = "";
@@ -98,7 +75,7 @@ function siteRow(entry) {
   if (entry.enabled && granted.get(entry.id) === false) {
     sub.push(h("div", { class: "sub" },
       h("span", { class: "warn" }, "Needs permission to see addresses on this site."),
-      h("button", { onclick: () => requestAccess(entry.pattern, (ok) => { granted.set(entry.id, ok); draw(); }) }, "Give permission")));
+      h("button", { onclick: () => requestAccess([entry.pattern], (ok) => { granted.set(entry.id, ok); draw(); }) }, "Give permission")));
   }
   if (NEVER_BLOCKED[entry.pattern]) {
     sub.push(h("div", { class: "sub" }, "Yahoo Mail (mail.yahoo.com) and sign-in (login.yahoo.com) are never blocked."));
@@ -113,15 +90,21 @@ function siteRow(entry) {
     h("option", { value: "per-site", selected: mode === "per-site" }, "Own timer")),
     !entry.builtin && h("button", { class: "link", onclick: async () => {
       await save(touch({ ...settings, entries: settings.entries.filter((e) => e.id !== entry.id) }, now()));
-      await dropUnused(originOf(entry.pattern));
+      await dropUnused(settings, [entry.pattern]);
     } }, "Remove"),
     sub);
 }
 
 function sitesSection() {
   const groups = GROUPS.map(([group, label]) => {
-    const entries = settings.entries.filter((e) => groupOf(e) === group);
-    return entries.length ? [h("div", { class: "group" }, label), entries.map(siteRow)] : null;
+    const entries = groupEntries(settings, group);
+    if (!entries.length) return null;
+    const all = group !== GROUP_CUSTOM && h("label", { class: "all" }, "All",
+      h("input", { id: `all-${group}`, type: "checkbox", class: "switch", checked: groupIsOn(settings, group),
+        onchange: (e) => toggleGroup(settings, group, e.target.checked, (next) => (next ? save(next) : draw())) }));
+    return [h("div", { class: "group" },
+      h("span", {}, label, h("span", { class: "count" }, ` · ${entries.length} ${entries.length === 1 ? "site" : "sites"}`)), all),
+    entries.map(siteRow)];
   });
   return [
     h("h2", {}, "Sites"),

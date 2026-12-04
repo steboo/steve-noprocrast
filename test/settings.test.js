@@ -2,7 +2,7 @@ import "./helpers.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addEntry, defaultSettings, exportFileName, exportSettings, fromSyncItems, importSettings,
+  addEntry, defaultSettings, exportFileName, exportSettings, fromSyncItems, importSettings, setGroupEnabled,
   normalizePattern, originsFor, toSyncItems, validateSettings, SettingsError,
 } from "../src/background/settings.js";
 
@@ -92,4 +92,31 @@ test("ending Focus Now early is allowed by default, including in older exports",
   const off = structuredClone(base);
   off.prefs.allowEndEarly = false;
   assert.equal(importSettings(exportSettings(off, 1), 2).prefs.allowEndEarly, false);
+});
+
+test("social media starts on; news, sports, and games start off", () => {
+  const groups = {};
+  for (const e of base.entries) (groups[e.group] ??= new Set()).add(e.enabled);
+  assert.deepEqual(groups, { social: new Set([true]), news: new Set([false]), games: new Set([false]) });
+});
+
+test("built-in IDs stay fixed", () => {
+  const id = (pattern) => base.entries.find((e) => e.pattern === pattern).id;
+  assert.equal(id("reddit.com"), 1);
+  assert.equal(id("youtube.com/shorts"), 15);
+  assert.equal(id("youtube.com"), 17);
+  assert.equal(id("cnbc.com"), 21);
+  assert.equal(id("straitstimes.com"), 60);
+  assert.equal(id("chess.com"), 61);
+  assert.ok(base.entries.every((e) => e.id < 1000));
+});
+
+test("a group switch turns every site in the group on or off", () => {
+  const on = setGroupEnabled(base, "news", true, 5);
+  assert.ok(on.entries.filter((e) => e.group === "news").every((e) => e.enabled && e.updatedAt === 5));
+  assert.ok(on.entries.filter((e) => e.group === "games").every((e) => !e.enabled));
+  const custom = addEntry(base, "example.com", 5);
+  const off = setGroupEnabled(custom, "social", false, 6);
+  assert.ok(off.entries.filter((e) => e.group === "social").every((e) => !e.enabled));
+  assert.equal(off.entries.find((e) => e.pattern === "example.com").enabled, true);
 });

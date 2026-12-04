@@ -1,4 +1,4 @@
-import { defaultEntries, defaultExceptions, FIRST_CUSTOM_ID, GROUP_CUSTOM } from "./rules.js";
+import { defaultEntries, defaultExceptions, groupOf, FIRST_CUSTOM_ID, GROUP_CUSTOM } from "./rules.js";
 import { isValidHM, isValidMD } from "./schedule.js";
 import { parsePattern } from "./state.js";
 
@@ -55,6 +55,11 @@ export function setEntryMode(settings, id, mode, now) {
 
 export function updateEntry(settings, id, fn, now) {
   const entries = settings.entries.map((e) => (e.id === id ? { ...fn(e), updatedAt: now } : e));
+  return touch({ ...settings, entries }, now);
+}
+
+export function setGroupEnabled(settings, group, enabled, now) {
+  const entries = settings.entries.map((e) => (groupOf(e) === group && e.enabled !== enabled ? { ...e, enabled, updatedAt: now } : e));
   return touch({ ...settings, entries }, now);
 }
 

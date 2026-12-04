@@ -10,9 +10,14 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Install and permissions
 - [ ] The install prompt lists "Block content on any page", the default-on sites, and "doesn't require data collection".
+- [ ] The extension appears in the Extensions (puzzle piece) menu, and opening it there shows the popup.
+- [ ] The welcome page opens once after a first install. Changing the timer or a group switch there shows up in Settings. **Done** closes the tab; **Open Settings** opens Settings.
+- [ ] Installing a newer version over the old one doesn't open the welcome page.
 - [ ] Settings shows no "Needs permission" rows for default-on sites.
 - [ ] Turning on `cnn.com` shows a Firefox prompt naming only cnn.com. **Allow** turns it on; **Don't allow** leaves it off.
 - [ ] Turning `cnn.com` back off removes it from `about:addons` → Permissions.
+- [ ] The **All** switch on News and sports shows one Firefox prompt for every site in the group, then turns them all on. Turning it off turns them all off and removes their permissions.
+- [ ] Turning any one Social media site off flips Social media's **All** switch off; turning it back on flips it on.
 - [ ] Adding `hckrnews.com` prompts for that domain only and lists it under "Your sites". Typing `https://www.Example.com/Foo/` adds `example.com/foo`.
 
 ### Timers
@@ -60,6 +65,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 Load with `npm run start:android`, or install the signed `.xpi` from file (see README).
 
 - [ ] **First check: the blocked page loads.** Start Focus Now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
+- [ ] The welcome page opens after install, with Android menu paths. If it shows "Firefox needs your permission", **Give permission** clears it.
 - [ ] Settings shows no "Needs permission" rows, or "Give permission" fixes them.
 - [ ] Visit time becomes a block, as on desktop.
 - [ ] Open tabs move to the blocked page when a block starts. Background tabs Firefox has unloaded may only switch when you open them; that's expected.

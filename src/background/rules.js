@@ -1,53 +1,96 @@
 export const GROUP_SOCIAL = "social";
 export const GROUP_NEWS = "news";
+export const GROUP_GAMES = "games";
 export const GROUP_CUSTOM = "custom";
+export const BUILTIN_GROUPS = [GROUP_SOCIAL, GROUP_NEWS, GROUP_GAMES];
 
-const ON = true;
-const OFF = false;
+export function groupOf(entry) {
+  return BUILTIN_GROUPS.includes(entry.group) ? entry.group : GROUP_CUSTOM;
+}
 
-const BUILTIN = [
-  ["reddit.com", ON, GROUP_SOCIAL],
-  ["redd.it", ON, GROUP_SOCIAL],
-  ["x.com", ON, GROUP_SOCIAL],
-  ["twitter.com", ON, GROUP_SOCIAL],
-  ["facebook.com", ON, GROUP_SOCIAL],
-  ["instagram.com", ON, GROUP_SOCIAL],
-  ["threads.com", ON, GROUP_SOCIAL],
-  ["threads.net", ON, GROUP_SOCIAL],
-  ["tiktok.com", ON, GROUP_SOCIAL],
-  ["bsky.app", ON, GROUP_SOCIAL],
-  ["tumblr.com", ON, GROUP_SOCIAL],
-  ["pinterest.com", ON, GROUP_SOCIAL],
-  ["9gag.com", ON, GROUP_SOCIAL],
-  ["imgur.com", ON, GROUP_SOCIAL],
-  ["youtube.com/shorts", ON, GROUP_SOCIAL],
-  ["linkedin.com/feed", ON, GROUP_SOCIAL],
-  ["youtube.com", OFF, GROUP_SOCIAL],
-  ["twitch.tv", OFF, GROUP_SOCIAL],
-  ["quora.com", OFF, GROUP_SOCIAL],
-  ["cnbc.com", OFF, GROUP_NEWS],
-  ["yahoo.com", OFF, GROUP_NEWS],
-  ["msn.com", OFF, GROUP_NEWS],
-  ["cnn.com", OFF, GROUP_NEWS],
-  ["foxnews.com", OFF, GROUP_NEWS],
-  ["nbcnews.com", OFF, GROUP_NEWS],
-  ["cbsnews.com", OFF, GROUP_NEWS],
-  ["abcnews.go.com", OFF, GROUP_NEWS],
-  ["nytimes.com", OFF, GROUP_NEWS],
-  ["washingtonpost.com", OFF, GROUP_NEWS],
-  ["wsj.com", OFF, GROUP_NEWS],
-  ["usatoday.com", OFF, GROUP_NEWS],
-  ["apnews.com", OFF, GROUP_NEWS],
-  ["reuters.com", OFF, GROUP_NEWS],
-  ["bloomberg.com", OFF, GROUP_NEWS],
-  ["bbc.com", OFF, GROUP_NEWS],
-  ["bbc.co.uk", OFF, GROUP_NEWS],
-  ["theguardian.com", OFF, GROUP_NEWS],
-  ["huffpost.com", OFF, GROUP_NEWS],
-  ["dailymail.co.uk", OFF, GROUP_NEWS],
-  ["news.google.com", OFF, GROUP_NEWS],
-  ["espn.com", OFF, GROUP_NEWS],
-];
+// IDs are permanent: they key timers and blocking rules. New sites get new IDs.
+const BUILTIN = {
+  [GROUP_SOCIAL]: { enabled: true, sites: [
+    [1, "reddit.com"],
+    [2, "redd.it"],
+    [3, "x.com"],
+    [4, "twitter.com"],
+    [5, "facebook.com"],
+    [6, "instagram.com"],
+    [7, "threads.com"],
+    [8, "threads.net"],
+    [9, "tiktok.com"],
+    [10, "bsky.app"],
+    [11, "tumblr.com"],
+    [12, "pinterest.com"],
+    [13, "9gag.com"],
+    [14, "imgur.com"],
+    [15, "youtube.com/shorts"],
+    [16, "linkedin.com/feed"],
+    [17, "youtube.com"],
+    [18, "twitch.tv"],
+    [19, "quora.com"],
+    [20, "kick.com"],
+  ] },
+  [GROUP_NEWS]: { enabled: false, sites: [
+    [21, "cnbc.com"],
+    [22, "yahoo.com"],
+    [23, "msn.com"],
+    [24, "cnn.com"],
+    [25, "foxnews.com"],
+    [26, "nbcnews.com"],
+    [27, "cbsnews.com"],
+    [28, "abcnews.go.com"],
+    [29, "nytimes.com"],
+    [30, "washingtonpost.com"],
+    [31, "wsj.com"],
+    [32, "usatoday.com"],
+    [33, "apnews.com"],
+    [34, "reuters.com"],
+    [35, "bloomberg.com"],
+    [36, "bbc.com"],
+    [37, "bbc.co.uk"],
+    [38, "theguardian.com"],
+    [39, "huffpost.com"],
+    [40, "dailymail.co.uk"],
+    [41, "news.google.com"],
+    [42, "espn.com"],
+    [43, "telegraph.co.uk"],
+    [44, "independent.co.uk"],
+    [45, "thesun.co.uk"],
+    [46, "mirror.co.uk"],
+    [47, "news.sky.com"],
+    [48, "skysports.com"],
+    [49, "cbc.ca"],
+    [50, "theglobeandmail.com"],
+    [51, "abc.net.au/news"],
+    [52, "news.com.au"],
+    [53, "nzherald.co.nz"],
+    [54, "timesofindia.indiatimes.com"],
+    [55, "ndtv.com"],
+    [56, "hindustantimes.com"],
+    [57, "cricbuzz.com"],
+    [58, "espncricinfo.com"],
+    [59, "aljazeera.com"],
+    [60, "straitstimes.com"],
+  ] },
+  [GROUP_GAMES]: { enabled: false, sites: [
+    [61, "chess.com"],
+    [62, "lichess.org"],
+    [63, "poki.com"],
+    [64, "crazygames.com"],
+    [65, "coolmathgames.com"],
+    [66, "miniclip.com"],
+    [67, "y8.com"],
+    [68, "itch.io"],
+    [69, "armorgames.com"],
+    [70, "kongregate.com"],
+    [71, "geoguessr.com"],
+    [72, "slither.io"],
+    [73, "agar.io"],
+    [74, "krunker.io"],
+  ] },
+};
 
 // Subdomains that are never blocked, keyed by an entry's domain (whole-site entries only).
 export const NEVER_BLOCKED = {
@@ -57,8 +100,8 @@ export const NEVER_BLOCKED = {
 export const FIRST_CUSTOM_ID = 1000;
 
 export function defaultEntries(now) {
-  return BUILTIN.map(([pattern, enabled, group], i) => ({
-    id: i + 1,
+  return Object.entries(BUILTIN).flatMap(([group, { enabled, sites }]) => sites.map(([id, pattern]) => ({
+    id,
     pattern,
     enabled,
     group,
@@ -67,7 +110,7 @@ export function defaultEntries(now) {
     maxVisit: null,
     minAway: null,
     updatedAt: now,
-  }));
+  })));
 }
 
 const FRI = 5, SAT = 6, SUN = 0, MON = 1, THU = 4;

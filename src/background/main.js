@@ -7,7 +7,11 @@ function serial(task) {
   return queue;
 }
 
-browser.runtime.onInstalled.addListener(() => serial(reconcile));
+browser.runtime.onInstalled.addListener(({ reason }) =>
+  serial(async () => {
+    await reconcile();
+    if (reason === "install") await browser.tabs.create({ url: browser.runtime.getURL("welcome/welcome.html") });
+  }));
 browser.runtime.onStartup.addListener(() => serial(reconcile));
 browser.alarms.onAlarm.addListener(() => serial(reconcile));
 
