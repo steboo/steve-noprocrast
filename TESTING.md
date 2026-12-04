@@ -21,17 +21,20 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Adding `hckrnews.com` prompts for that domain only and lists it under "Your sites". Typing `https://www.Example.com/Foo/` adds `example.com/foo`.
 
 ### Timers
-- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page, and the badge shows time left.
+- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page. With the default settings, the toolbar button never shows a badge.
 - [ ] **Open tabs move when a block starts.** Before the visit time ends, open x.com and reddit.com in two more tabs. When it ends, every tab switches to the blocked page without being touched.
 - [ ] **No flash of content.** While blocked, type reddit.com in the address bar: the blocked page appears with no reddit content first.
 - [ ] **Links from other sites.** While blocked, click a reddit link from a search results page: the blocked page appears (not an error page).
 - [ ] **In-app navigation.** With youtube.com on and youtube.com/shorts on its own timer, let only shorts be blocked. On youtube.com, click into a Short: the tab switches to the blocked page.
-- [ ] Visits during the visit time don't extend it (with "Show the visit time countdown" on, the badge keeps counting down).
+- [ ] Visits during the visit time don't extend it (with "Show the visit time countdown" on, the popup keeps counting down).
 - [ ] When the block ends, the blocked page changes to "reddit.com is available again", and the next visit starts a new visit time.
 - [ ] A site on its own timer is blocked on its own schedule and doesn't start or block the shared timer.
+- [ ] Turn on "Show time left on the toolbar button". During a block, the badge counts down each minute. When the block ends, the badge clears on time (within a few seconds), with nothing else open.
+- [ ] Turn it back off: the badge disappears right away.
+- [ ] With the badge option off, or with nothing blocked, `about:debugging` → This Firefox → Steve's noprocrast → Inspect shows no "tick" alarm (run `await browser.alarms.getAll()` in the console).
 
 ### Restart
-- [ ] **Restart mid-block.** While blocked, quit Firefox completely and reopen it. Blocked sites are still blocked with the same end time, and the badge comes back within a minute.
+- [ ] **Restart mid-block.** While blocked, quit Firefox completely and reopen it. Blocked sites are still blocked with the same end time, and (if the badge option is on) the badge comes back within a minute.
 - [ ] Restart during visit time: the block still starts on time.
 - [ ] Restart after the block should have ended: everything is open.
 
@@ -43,7 +46,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Settings shows "Open now" during the window and "Next: …" outside it.
 
 ### Focus Now
-- [ ] Focus Now 30 min blocks every enabled site; the badge is blue.
+- [ ] Focus Now 30 min blocks every enabled site; with the badge option on, the badge is blue.
 - [ ] r/cfb stays open during Focus Now with "Focus Now blocks game-day exceptions too" off, and is blocked with it on.
 - [ ] **End early:** "End early" asks for the phrase. "Procrastinate" stays off until the phrase matches. After 5 seconds Focus ends, even if the popup was closed during the wait.
 - [ ] "Keep focusing" during the wait cancels it.
@@ -56,6 +59,9 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Private windows
 - [ ] With "Run in Private Windows" allowed, a blocked site is blocked in a private window too.
+- [ ] With no timer running, visit reddit.com in a private window and wait out the visit time: reddit.com is blocked in the private window but still opens in a regular window.
+- [ ] Close every private window, open a new one: reddit.com opens again (the private-only timer is gone).
+- [ ] Start a timer in a regular window first, then visit reddit.com in a private window: the private window follows the same timer and is blocked at the same moment.
 
 ### Clock
 - [ ] Change the system clock back an hour during a block. Time left never goes above the configured block length.

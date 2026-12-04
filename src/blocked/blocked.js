@@ -1,6 +1,7 @@
 import { h, renderIfChanged as render } from "../ui/dom.js";
 import { backAt, duration } from "../ui/format.js";
-import { emptyState, normalizeState, blockedEntries } from "../background/state.js";
+import { blockedEntries } from "../background/state.js";
+import { viewState } from "../ui/sites.js";
 
 const SENTENCE = "Steve's noprocrast is temporarily blocking this site to help you stay productive.";
 const id = Number(new URLSearchParams(location.search).get("e"));
@@ -14,7 +15,7 @@ async function draw() {
     render(root, h("h1", {}, "This site is no longer on your list."));
     return;
   }
-  const blocked = blockedEntries(settings, normalizeState(settings, state ?? emptyState(), now), now).get(id);
+  const blocked = blockedEntries(settings, await viewState(settings, state, now), now).get(id);
   if (blocked) {
     document.title = `Blocked · ${entry.pattern}`;
     render(root,

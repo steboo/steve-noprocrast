@@ -1,5 +1,6 @@
 import {
-  blockingEntry, computeDesiredState, emptyState, normalizeState, parsePattern, recordVisit, BLOCKED_PAGE,
+  blockedEntries, blockingEntry, computeDesiredState, emptyState, mergePrivate, normalizeState, parsePattern,
+  privateRules, recordPrivateVisit, recordVisit, BLOCKED_PAGE, PRIVATE_TIMERS_KEY,
 } from "./state.js";
 import { defaultSettings, fromSyncItems, toSyncItems } from "./settings.js";
 
@@ -20,11 +21,31 @@ function signature(rule) {
   return JSON.stringify([
     rule.priority, rule.action.type, rule.action.redirect?.extensionPath ?? null,
     c.requestDomains ?? null, c.excludedRequestDomains ?? null, c.urlFilter ?? null, c.resourceTypes ?? null,
+    c.tabIds ?? null,
   ]);
 }
 
-async function applyRules(rules) {
-  const current = await browser.declarativeNetRequest.getDynamicRules();
+async function loadPrivateTimers(settings, now) {
+  const stored = (await browser.storage.session.get(PRIVATE_TIMERS_KEY))[PRIVATE_TIMERS_KEY] ?? {};
+  return normalizeState(settings, { timers: stored, focus: null }, now).timers;
+}
+
+async function privateTabIds() {
+  return (await browser.tabs.query({})).filter((t) => t.incognito).map((t) => t.id);
+}
+
+const dynamicRules = {
+  get: () => browser.declarativeNetRequest.getDynamicRules(),
+  update: (changes) => browser.declarativeNetRequest.updateDynamicRules(changes),
+};
+
+const sessionRules = {
+  get: () => browser.declarativeNetRequest.getSessionRules(),
+  update: (changes) => browser.declarativeNetRequest.updateSessionRules(changes),
+};
+
+async function applyRules(rules, store) {
+  const current = await store.get();
   const wanted = new Map(rules.map((r) => [r.id, r]));
   const removeRuleIds = current
     .filter((r) => !wanted.has(r.id) || signature(r) !== signature(wanted.get(r.id)))
@@ -32,18 +53,19 @@ async function applyRules(rules) {
   const kept = new Set(current.map((r) => r.id).filter((id) => !removeRuleIds.includes(id)));
   const addRules = rules.filter((r) => !kept.has(r.id));
   if (removeRuleIds.length || addRules.length) {
-    await browser.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+    await store.update({ removeRuleIds, addRules });
   }
 }
 
-async function redirectOpenTabs(settings, state, blocked, now) {
+async function redirectOpenTabs(settings, state, privateState, now) {
+  const blocked = blockedEntries(settings, privateState, now);
   if (!blocked.size) return;
   const url = [...new Set(settings.entries
     .filter((e) => blocked.has(e.id))
     .map((e) => `*://*.${parsePattern(e.pattern).domain}/*`))];
   const tabs = await browser.tabs.query({ url });
   await Promise.all(tabs.map((tab) => {
-    const entry = tab.url && blockingEntry(settings, state, tab.url, now);
+    const entry = tab.url && blockingEntry(settings, tab.incognito ? privateState : state, tab.url, now);
     return entry ? browser.tabs.update(tab.id, { url: blockedPageUrl(entry.id) }).catch(() => {}) : null;
   }));
 }
@@ -56,10 +78,13 @@ async function showBadge({ text, color }) {
   }
 }
 
-async function scheduleAlarms(nextChange) {
+// "next" fires exactly when something changes. "tick" only runs while the badge shows a
+// countdown, so it can update every minute; otherwise the extension stays asleep.
+async function scheduleAlarms(nextChange, countingDown) {
   if (nextChange) browser.alarms.create("next", { when: nextChange });
   else await browser.alarms.clear("next");
-  if (!(await browser.alarms.get("tick"))) browser.alarms.create("tick", { periodInMinutes: 1 });
+  if (!countingDown) await browser.alarms.clear("tick");
+  else if (!(await browser.alarms.get("tick"))) browser.alarms.create("tick", { periodInMinutes: 1 });
 }
 
 export async function reconcile() {
@@ -73,21 +98,37 @@ export async function reconcile() {
   if (JSON.stringify(normalized) !== JSON.stringify(state)) {
     await browser.storage.local.set({ state: normalized });
   }
+  const tabIds = await privateTabIds();
+  const privateTimers = tabIds.length ? await loadPrivateTimers(settings, now) : {};
+  await browser.storage.session.set({ [PRIVATE_TIMERS_KEY]: privateTimers });
+  const privateState = mergePrivate(normalized, privateTimers);
   const desired = computeDesiredState(settings, normalized, now);
-  await applyRules(desired.rules);
-  await redirectOpenTabs(settings, normalized, desired.blocked, now);
+  await applyRules(desired.rules, dynamicRules);
+  await applyRules(privateRules(settings, normalized, privateTimers, tabIds, now), sessionRules);
+  await redirectOpenTabs(settings, normalized, privateState, now);
   await showBadge(desired.badge);
-  await scheduleAlarms(desired.nextChange);
+  await scheduleAlarms(computeDesiredState(settings, privateState, now).nextChange, desired.badge.text !== "");
 }
 
-export async function handleVisit(tabId, url) {
+export async function handleVisit(tabId, url, incognito) {
   const now = Date.now();
   const { settings, state } = await load();
   if (!settings) return reconcile();
   const current = normalizeState(settings, state, now);
-  const entry = blockingEntry(settings, current, url, now);
+  // Private tabs never write timers to storage.local; see the note on private windows in state.js.
+  const privateTimers = incognito ? await loadPrivateTimers(settings, now) : null;
+  const effective = incognito ? mergePrivate(current, privateTimers) : current;
+  const entry = blockingEntry(settings, effective, url, now);
   if (entry) {
     await browser.tabs.update(tabId, { url: blockedPageUrl(entry.id) });
+    return;
+  }
+  if (incognito) {
+    const next = recordPrivateVisit(settings, current, privateTimers, url, now);
+    if (next) {
+      await browser.storage.session.set({ [PRIVATE_TIMERS_KEY]: next });
+      await reconcile();
+    }
     return;
   }
   const next = recordVisit(settings, current, url, now);

@@ -27,7 +27,7 @@ browser.storage.onChanged.addListener((changes, area) => {
 });
 
 function onUrlChange(tabId, changeInfo, tab) {
-  if (changeInfo.url && tab.active) serial(() => handleVisit(tabId, changeInfo.url));
+  if (changeInfo.url && tab.active) serial(() => handleVisit(tabId, changeInfo.url, tab.incognito));
 }
 
 try {
@@ -40,8 +40,13 @@ try {
 browser.tabs.onActivated.addListener(({ tabId }) =>
   serial(async () => {
     const tab = await browser.tabs.get(tabId);
-    if (tab.url) await handleVisit(tabId, tab.url);
+    if (tab.url) await handleVisit(tabId, tab.url, tab.incognito);
   }));
+
+browser.tabs.onCreated.addListener((tab) => {
+  if (tab.incognito) serial(reconcile);
+});
+browser.tabs.onRemoved.addListener(() => serial(reconcile));
 
 browser.runtime.onMessage.addListener((message, sender) => {
   if (sender.id !== browser.runtime.id || typeof message?.type !== "string") return undefined;

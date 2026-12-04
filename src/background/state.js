@@ -167,6 +167,7 @@ export function formatBadge(ms) {
 export const BADGE_COLORS = { blocked: "#46566b", focus: "#3557c9", visiting: "#a86a12" };
 
 function badgeFor(settings, state, blocked, now) {
+  if (!settings.prefs.showBadge) return { text: "", color: null };
   let last = null;
   for (const p of blocked.values()) if (!last || p.until > last.until) last = p;
   if (last) {
@@ -242,4 +243,34 @@ export function recordVisit(settings, state, url, now) {
     }
   }
   return changed ? { ...state, timers } : null;
+}
+
+// Private windows. Mozilla's add-on policy forbids storing data from private browsing,
+// so a visit in a private window never writes a timer to storage.local. If a regular
+// timer is already running for the site, private windows honor it. Otherwise the visit
+// starts a private-only timer, kept in memory (storage.session), enforced only in
+// private tabs, and dropped once no private tabs remain. It never affects regular windows.
+export const PRIVATE_TIMERS_KEY = "privateTimers";
+export const PRIVATE_RULE_BASE = 200_000;
+
+export function mergePrivate(state, privateTimers) {
+  return { ...state, timers: { ...privateTimers, ...state.timers } };
+}
+
+export function recordPrivateVisit(settings, state, privateTimers, url, now) {
+  const merged = mergePrivate(state, privateTimers);
+  const next = recordVisit(settings, merged, url, now);
+  if (!next) return null;
+  const started = Object.entries(next.timers).filter(([key]) => !(key in merged.timers));
+  return { ...privateTimers, ...Object.fromEntries(started) };
+}
+
+// Session rules for blocks that exist only because of private-only timers.
+export function privateRules(settings, state, privateTimers, tabIds, now) {
+  if (!tabIds.length) return [];
+  const regular = blockedEntries(settings, state, now);
+  const rules = computeDesiredState(settings, mergePrivate(state, privateTimers), now).rules
+    .filter((r) => r.id >= EXCEPTION_RULE_BASE || !regular.has(r.id));
+  if (!rules.some((r) => r.id < EXCEPTION_RULE_BASE)) return [];
+  return rules.map((r) => ({ ...r, id: PRIVATE_RULE_BASE + r.id, condition: { ...r.condition, tabIds: [...tabIds] } }));
 }

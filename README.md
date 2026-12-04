@@ -15,6 +15,7 @@ Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on A
 - **Focus Now.** Blocks every enabled site for 30 minutes to 4 hours, or a custom time. By default you can end it early by typing a phrase and waiting 5 seconds. Settings can turn off ending early, or the phrase and wait.
 - **Game-day exceptions.** Let specific pages through at set times, even while the rest of the site is blocked. The defaults allow r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays, Monday nights, and Thursday nights. Times use the device's clock.
 - **Blocked page.** A blocked site shows a quiet page with when it comes back. Tabs already open on a site are switched to this page when the block starts.
+- **Private windows.** Blocks and Focus Now apply in private windows too, if you allow the extension there. A visit in a private window uses a timer that's already running; otherwise it starts a separate timer that only affects private windows, is never saved to disk, and is forgotten once you close your last private window.
 
 Nothing leaves your browser. The extension makes no network requests. See [SECURITY.md](SECURITY.md).
 

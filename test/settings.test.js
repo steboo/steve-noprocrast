@@ -120,3 +120,10 @@ test("a group switch turns every site in the group on or off", () => {
   assert.ok(off.entries.filter((e) => e.group === "social").every((e) => !e.enabled));
   assert.equal(off.entries.find((e) => e.pattern === "example.com").enabled, true);
 });
+
+test("the toolbar countdown is off by default, including in older exports", () => {
+  assert.equal(base.prefs.showBadge, false);
+  const older = structuredClone(base);
+  delete older.prefs.showBadge;
+  assert.equal(importSettings(exportSettings(older, 1), 2).prefs.showBadge, false);
+});

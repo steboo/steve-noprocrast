@@ -7,8 +7,8 @@ Steve's noprocrast follows least privilege: it asks only for the permissions it 
 | Permission | Why |
 |---|---|
 | `declarativeNetRequest` | Blocks sites. While a site is blocked, a rule redirects its top-level page loads to the extension's blocked page. Exceptions are higher-priority allow rules. Firefox evaluates the rules; the extension never sees the requests. Firefox describes this permission as "Block content on any page". |
-| `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. |
-| `alarms` | Wakes the background script when a timer, Focus Now, or an exception window changes, plus once a minute as a safety net. |
+| `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. Timers started from private windows live only in `storage.session` (memory) and are dropped once no private tabs remain. |
+| `alarms` | Wakes the background script at the exact moment a timer, Focus Now, or an exception window changes, and once a minute only while the toolbar badge is counting down (the badge is off unless you turn it on in Settings). |
 | Host permissions for default-on sites | Lets the extension see the address of tabs on those sites, so it can count a visit, catch in-app navigation (for example r/cfb → r/all), and move already-open tabs to the blocked page when a block starts. Also required for redirect rules. |
 | Optional host permissions | Default-off sites, and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
 
@@ -19,6 +19,10 @@ Host permissions work per domain, not per path. Blocking `youtube.com/shorts` me
 ### Not requested
 
 `tabs`, `webNavigation`, `webRequest`, `history`, `<all_urls>`, `scripting`, `cookies`, `downloads`, `nativeMessaging`, and content scripts. Tab addresses come from host permissions alone: Firefox shows an extension a tab's URL when it has `tabs` *or* a host permission matching that URL.
+
+## Private browsing
+
+Nothing from private browsing is written to disk. A visit in a private window never changes the timers saved in `storage.local`: it uses a regular timer if one is already running, or starts a private-only timer in memory that applies only to private tabs (through session rules limited to those tabs) and is cleared when the last private tab closes.
 
 ## Network
 

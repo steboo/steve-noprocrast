@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   blockingEntry, computeDesiredState, emptyState, entryMatches, exceptionMatches, formatBadge,
   normalizeState, blockedEntries, recordVisit, BADGE_COLORS, EXCEPTION_RULE_BASE, FOCUS_END_WAIT_MS,
+  mergePrivate, privateRules, recordPrivateVisit, PRIVATE_RULE_BASE,
 } from "../src/background/state.js";
 import { defaultSettings, setEntryMode, updateEntry } from "../src/background/settings.js";
 
@@ -203,14 +204,54 @@ test("block rules redirect top-level loads to the blocked page", () => {
   assert.equal(rules.find((r) => r.id === SHORTS).condition.urlFilter, "||youtube.com/shorts^");
 });
 
-test("badge: hidden during visit time unless revealed, shows the longest block", () => {
+test("badge is off by default, even during a block or Focus Now", () => {
   const state = visit(base, emptyState(), "https://reddit.com/", T0);
-  assert.equal(computeDesiredState(base, state, T0 + MIN).badge.text, "");
-  const reveal = { ...base, prefs: { ...base.prefs, revealVisitTime: true } };
-  assert.deepEqual(computeDesiredState(reveal, state, T0 + MIN).badge, { text: "9m", color: BADGE_COLORS.visiting });
-  assert.deepEqual(computeDesiredState(base, state, T0 + 18 * MIN).badge, { text: "1:52", color: BADGE_COLORS.blocked });
+  assert.deepEqual(computeDesiredState(base, state, T0 + 18 * MIN).badge, { text: "", color: null });
   const focused = { ...state, focus: { startedAt: T0, until: T0 + 300 * MIN, endRequestedAt: null } };
-  assert.equal(computeDesiredState(base, focused, T0 + 18 * MIN).badge.color, BADGE_COLORS.focus);
+  assert.equal(computeDesiredState(base, focused, T0 + 18 * MIN).badge.text, "");
+  const reveal = { ...base, prefs: { ...base.prefs, revealVisitTime: true } };
+  assert.equal(computeDesiredState(reveal, state, T0 + MIN).badge.text, "", "visit time countdown alone doesn't add a badge");
+});
+
+test("badge when turned on: hidden during visit time unless revealed, shows the longest block", () => {
+  const on = { ...base, prefs: { ...base.prefs, showBadge: true } };
+  const state = visit(on, emptyState(), "https://reddit.com/", T0);
+  assert.equal(computeDesiredState(on, state, T0 + MIN).badge.text, "");
+  const reveal = { ...on, prefs: { ...on.prefs, revealVisitTime: true } };
+  assert.deepEqual(computeDesiredState(reveal, state, T0 + MIN).badge, { text: "9m", color: BADGE_COLORS.visiting });
+  assert.deepEqual(computeDesiredState(on, state, T0 + 18 * MIN).badge, { text: "1:52", color: BADGE_COLORS.blocked });
+  const focused = { ...state, focus: { startedAt: T0, until: T0 + 300 * MIN, endRequestedAt: null } };
+  assert.equal(computeDesiredState(on, focused, T0 + 18 * MIN).badge.color, BADGE_COLORS.focus);
   assert.equal(formatBadge(59 * MIN + 1), "1:00");
   assert.equal(formatBadge(1), "1m");
+});
+
+test("private visit with no regular timer starts a private-only timer", () => {
+  const regular = emptyState();
+  const priv = recordPrivateVisit(base, regular, {}, "https://reddit.com/", T0);
+  assert.deepEqual(priv, { shared: { startedAt: T0 } });
+  assert.deepEqual(regular.timers, {}, "regular state is untouched");
+  const later = T0 + 15 * MIN;
+  assert.deepEqual(blockedIds(base, regular, later), [], "regular windows are not blocked");
+  const merged = mergePrivate(normalizeState(base, regular, later), priv);
+  assert.equal(blockingEntry(base, merged, "https://reddit.com/", later).id, REDDIT);
+});
+
+test("private visit honors a running regular timer instead of starting its own", () => {
+  const regular = visit(base, emptyState(), "https://reddit.com/", T0);
+  assert.equal(recordPrivateVisit(base, regular, {}, "https://x.com/", T0 + 5 * MIN), null);
+  const merged = mergePrivate(regular, { shared: { startedAt: T0 + 5 * MIN } });
+  assert.equal(merged.timers.shared.startedAt, T0, "the regular timer wins");
+});
+
+test("private-only blocks become session rules limited to private tabs", () => {
+  const priv = { shared: { startedAt: T0 } };
+  const now = T0 + 15 * MIN;
+  const rules = privateRules(base, emptyState(), priv, [7, 9], now);
+  const reddit = rules.find((r) => r.id === PRIVATE_RULE_BASE + REDDIT);
+  assert.deepEqual(reddit.condition.tabIds, [7, 9]);
+  assert.equal(reddit.action.type, "redirect");
+  assert.deepEqual(privateRules(base, emptyState(), priv, [], now), [], "no private tabs, no rules");
+  const regularBlocked = visit(base, emptyState(), "https://reddit.com/", T0);
+  assert.deepEqual(privateRules(base, regularBlocked, priv, [7], now), [], "regular rules already cover it");
 });

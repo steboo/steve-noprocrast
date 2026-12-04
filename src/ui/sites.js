@@ -1,5 +1,6 @@
 import { originsFor, setGroupEnabled } from "../background/settings.js";
 import { groupOf } from "../background/rules.js";
+import { emptyState, mergePrivate, normalizeState, PRIVATE_TIMERS_KEY } from "../background/state.js";
 
 const originOf = (pattern) => originsFor(pattern)[0];
 const unique = (list) => [...new Set(list)];
@@ -42,4 +43,12 @@ export function toggleGroup(settings, group, on, done) {
     done(next);
     dropUnused(next, patterns);
   }
+}
+
+// In a private window, pages also see the private-only timers (see state.js).
+export async function viewState(settings, state, now) {
+  const regular = normalizeState(settings, state ?? emptyState(), now);
+  if (!browser.extension.inIncognitoContext) return regular;
+  const stored = (await browser.storage.session.get(PRIVATE_TIMERS_KEY))[PRIVATE_TIMERS_KEY] ?? {};
+  return mergePrivate(regular, normalizeState(settings, { timers: stored, focus: null }, now).timers);
 }

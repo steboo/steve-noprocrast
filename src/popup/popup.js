@@ -1,7 +1,7 @@
 import { h, renderIfChanged } from "../ui/dom.js";
 import { countdown, duration, when } from "../ui/format.js";
-import { emptyState, focusPhase, normalizeState, blockedEntries, timerConfig, timerPhase, SHARED } from "../background/state.js";
-import { originsFor } from "../background/settings.js";
+import { focusPhase, blockedEntries, timerConfig, timerPhase, SHARED } from "../background/state.js";
+import { missingEntries, viewState } from "../ui/sites.js";
 
 const PHRASE = "I am choosing to stop focusing";
 const MIN = 60_000;
@@ -21,13 +21,7 @@ async function load() {
   const { settings, state } = await browser.storage.local.get(["settings", "state"]);
   if (!settings) return null;
   const now = Date.now();
-  return { settings, state: normalizeState(settings, state ?? emptyState(), now), now };
-}
-
-async function countMissing(settings) {
-  const enabled = settings.entries.filter((e) => e.enabled);
-  const granted = await Promise.all(enabled.map((e) => browser.permissions.contains({ origins: originsFor(e.pattern) })));
-  return granted.filter((ok) => !ok).length;
+  return { settings, state: await viewState(settings, state, now), now };
 }
 
 async function send(message) {
@@ -160,7 +154,7 @@ async function refresh() {
 
 async function start() {
   const data = await load();
-  if (data) missing = await countMissing(data.settings);
+  if (data) missing = (await missingEntries(data.settings)).length;
   await refresh();
   browser.storage.onChanged.addListener(() => refresh());
   setInterval(() => { if (view !== "custom") refresh(); }, 1000);
