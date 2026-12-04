@@ -1,0 +1,98 @@
+body {
+  width: 320px;
+  padding: 14px 16px 12px;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.status {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.status.focus {
+  background: var(--focus-soft);
+  border-color: var(--focus-line);
+}
+
+.status.notice {
+  background: var(--amber-soft);
+  border-color: var(--amber-line);
+}
+
+.status.center {
+  text-align: center;
+}
+
+.big {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.small + .small {
+  margin-top: 8px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.center .btns,
+.btns.center {
+  justify-content: center;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.phrase {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12.5px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+  margin: 6px 0 8px;
+  user-select: none;
+}
+
+#phrase {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+.count {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
