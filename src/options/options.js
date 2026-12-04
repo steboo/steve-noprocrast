@@ -315,8 +315,7 @@ function draw() {
     settings.prefs.allowEndEarly && checkbox("pref-friction", settings.prefs.focusFriction, "Ending Focus Now early takes a typed phrase and a 5-second wait", null, setPref("focusFriction")),
     checkbox("pref-override", settings.prefs.focusOverridesExceptions, "Focus Now blocks game-day exceptions too", "Off: exceptions stay open during Focus Now.", setPref("focusOverridesExceptions")),
     h("h2", {}, "Display"),
-    checkbox("pref-badge", settings.prefs.showBadge, "Show time left on the toolbar button", "Counts down during a block or Focus Now. Uses a little more battery, which is most noticeable on Android.", setPref("showBadge")),
-    checkbox("pref-reveal", settings.prefs.revealVisitTime, "Show the visit time countdown", "Shows time left in the popup while visit time is running, and on the toolbar button if the option above is on.", setPref("revealVisitTime")),
+    checkbox("pref-badge", settings.prefs.showBadge, "Show time left on the toolbar button", "Counts down during a block or Focus Now. Uses a little more battery.", setPref("showBadge")),
     backupSection(),
     h("footer", {}, `${NAME} ${version}`));
 }

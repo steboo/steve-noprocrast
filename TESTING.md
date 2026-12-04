@@ -21,12 +21,12 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Adding `hckrnews.com` prompts for that domain only and lists it under "Your sites". Typing `https://www.Example.com/Foo/` adds `example.com/foo`.
 
 ### Timers
-- [ ] **Visit time becomes a block.** Visit reddit.com. No badge, and the popup says "Nothing is blocked." When the visit time ends, reddit.com shows the blocked page. With the default settings, the toolbar button never shows a badge.
+- [ ] **Visit time becomes a block.** Visit reddit.com. No badge; the popup says "Nothing is blocked." and "Shared timer · 10 min left, then a 2 hr block", counting down while it's open. When the visit time ends, reddit.com shows the blocked page. With the default settings, the toolbar button never shows a badge.
 - [ ] **Open tabs move when a block starts.** Before the visit time ends, open x.com and reddit.com in two more tabs. When it ends, every tab switches to the blocked page without being touched.
 - [ ] **No flash of content.** While blocked, type reddit.com in the address bar: the blocked page appears with no reddit content first.
 - [ ] **Links from other sites.** While blocked, click a reddit link from a search results page: the blocked page appears (not an error page).
 - [ ] **In-app navigation.** With youtube.com on and youtube.com/shorts on its own timer, let only shorts be blocked. On youtube.com, click into a Short: the tab switches to the blocked page.
-- [ ] Visits during the visit time don't extend it (with "Show the visit time countdown" on, the popup keeps counting down).
+- [ ] Visits during the visit time don't extend it: with a 1-minute visit time, visit reddit.com, then x.com 30 seconds later. Both are blocked 1 minute after the first visit.
 - [ ] When the block ends, the blocked page changes to "reddit.com is available again", and the next visit starts a new visit time.
 - [ ] A site on its own timer is blocked on its own schedule and doesn't start or block the shared timer.
 - [ ] Turn on "Show time left on the toolbar button". During a block, the badge counts down each minute. When the block ends, the badge clears on time (within a few seconds), with nothing else open.
@@ -42,7 +42,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] **r/cfb allowed while reddit is blocked.** During an open window (a Saturday in season, or the temporary exception), with reddit blocked: reddit.com/r/cfb loads on www., old., and new. reddit.
 - [ ] r/cfbmemes stays blocked.
 - [ ] **r/cfb → r/all is caught.** From r/cfb, click through to r/all (or the reddit logo): the tab switches to the blocked page.
-- [ ] With reddit not blocked, browsing r/cfb during an open window doesn't start the shared visit time (turn on "Show the visit time countdown" to check).
+- [ ] With reddit not blocked, browsing r/cfb during an open window doesn't start the shared visit time: after the visit time has passed, x.com still opens.
 - [ ] Settings shows "Open now" during the window and "Next: …" outside it.
 
 ### Focus Now

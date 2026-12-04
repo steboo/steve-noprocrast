@@ -209,16 +209,12 @@ test("badge is off by default, even during a block or Focus Now", () => {
   assert.deepEqual(computeDesiredState(base, state, T0 + 18 * MIN).badge, { text: "", color: null });
   const focused = { ...state, focus: { startedAt: T0, until: T0 + 300 * MIN, endRequestedAt: null } };
   assert.equal(computeDesiredState(base, focused, T0 + 18 * MIN).badge.text, "");
-  const reveal = { ...base, prefs: { ...base.prefs, revealVisitTime: true } };
-  assert.equal(computeDesiredState(reveal, state, T0 + MIN).badge.text, "", "visit time countdown alone doesn't add a badge");
 });
 
-test("badge when turned on: hidden during visit time unless revealed, shows the longest block", () => {
+test("badge when turned on: hidden during visit time, shows the longest block", () => {
   const on = { ...base, prefs: { ...base.prefs, showBadge: true } };
   const state = visit(on, emptyState(), "https://reddit.com/", T0);
   assert.equal(computeDesiredState(on, state, T0 + MIN).badge.text, "");
-  const reveal = { ...on, prefs: { ...on.prefs, revealVisitTime: true } };
-  assert.deepEqual(computeDesiredState(reveal, state, T0 + MIN).badge, { text: "9m", color: BADGE_COLORS.visiting });
   assert.deepEqual(computeDesiredState(on, state, T0 + 18 * MIN).badge, { text: "1:52", color: BADGE_COLORS.blocked });
   const focused = { ...state, focus: { startedAt: T0, until: T0 + 300 * MIN, endRequestedAt: null } };
   assert.equal(computeDesiredState(on, focused, T0 + 18 * MIN).badge.color, BADGE_COLORS.focus);

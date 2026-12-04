@@ -62,15 +62,13 @@ function statusCard({ settings, state, now }) {
       own.map((e) => h("div", { class: "small" }, `Own timer · ${e.pattern} until ${when(blocked.get(e.id).until, now)}`)));
   }
   const lines = [];
-  if (settings.prefs.revealVisitTime) {
-    for (const [key, timer] of Object.entries(state.timers)) {
-      const config = timerConfig(settings, key);
-      const phase = timerPhase(timer, config, now);
-      if (phase.phase !== "visiting") continue;
-      const rest = `${duration(phase.endsAt - now)} left, then a ${duration(config.minAway * MIN)} block`;
-      const label = key === SHARED ? "Shared timer" : `Own timer · ${settings.entries.find((e) => `site:${e.id}` === key).pattern}`;
-      lines.push(h("div", { class: "small" }, `${label} · ${rest}`));
-    }
+  for (const [key, timer] of Object.entries(state.timers)) {
+    const config = timerConfig(settings, key);
+    const phase = timerPhase(timer, config, now);
+    if (phase.phase !== "visiting") continue;
+    const rest = `${duration(phase.endsAt - now)} left, then a ${duration(config.minAway * MIN)} block`;
+    const label = key === SHARED ? "Shared timer" : `Own timer · ${settings.entries.find((e) => `site:${e.id}` === key).pattern}`;
+    lines.push(h("div", { class: "small" }, `${label} · ${rest}`));
   }
   return h("div", { class: "status" }, h("div", { class: "big" }, "Nothing is blocked."), lines);
 }

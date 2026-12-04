@@ -127,3 +127,9 @@ test("the toolbar countdown is off by default, including in older exports", () =
   delete older.prefs.showBadge;
   assert.equal(importSettings(exportSettings(older, 1), 2).prefs.showBadge, false);
 });
+
+test("older exports with the removed visit time countdown option still import", () => {
+  const older = structuredClone(base);
+  older.prefs.revealVisitTime = true;
+  assert.equal("revealVisitTime" in importSettings(exportSettings(older, 1), 2).prefs, false);
+});

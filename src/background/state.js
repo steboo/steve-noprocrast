@@ -164,24 +164,14 @@ export function formatBadge(ms) {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 }
 
-export const BADGE_COLORS = { blocked: "#46566b", focus: "#3557c9", visiting: "#a86a12" };
+export const BADGE_COLORS = { blocked: "#46566b", focus: "#3557c9" };
 
-function badgeFor(settings, state, blocked, now) {
-  if (!settings.prefs.showBadge) return { text: "", color: null };
+// Visit time is never shown, so the badge only counts down blocks and Focus Now.
+function badgeFor(settings, blocked, now) {
   let last = null;
   for (const p of blocked.values()) if (!last || p.until > last.until) last = p;
-  if (last) {
-    return { text: formatBadge(last.until - now), color: last.reason === "focus" ? BADGE_COLORS.focus : BADGE_COLORS.blocked };
-  }
-  if (settings.prefs.revealVisitTime) {
-    let soonest = null;
-    for (const [key, timer] of Object.entries(state.timers)) {
-      const phase = timerPhase(timer, timerConfig(settings, key), now);
-      if (phase.phase === "visiting" && (soonest === null || phase.endsAt < soonest)) soonest = phase.endsAt;
-    }
-    if (soonest !== null) return { text: formatBadge(soonest - now), color: BADGE_COLORS.visiting };
-  }
-  return { text: "", color: null };
+  if (!settings.prefs.showBadge || !last) return { text: "", color: null };
+  return { text: formatBadge(last.until - now), color: last.reason === "focus" ? BADGE_COLORS.focus : BADGE_COLORS.blocked };
 }
 
 function nextChange(settings, state, now) {
@@ -212,7 +202,7 @@ export function computeDesiredState(settings, state, now) {
   return {
     rules,
     blocked,
-    badge: badgeFor(settings, state, blocked, now),
+    badge: badgeFor(settings, blocked, now),
     nextChange: nextChange(settings, state, now),
   };
 }
