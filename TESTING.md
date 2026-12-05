@@ -9,7 +9,8 @@ Unit tests cover the timing and matching logic (`npm test`). This list covers wh
 Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Install and permissions
-- [ ] The install prompt lists "Block content on any page", the default-on sites, and "doesn't require data collection".
+- [ ] The install prompt lists the default-on sites and "doesn't require data collection", and no "Block content on any page" line.
+- [ ] Blocking works after install with no extra steps: a blocked site shows the blocked page, and an open game-day exception still loads. Check on desktop and Android.
 - [ ] The extension appears in the Extensions (puzzle piece) menu, and opening it there shows the popup.
 - [ ] The welcome page opens once after a first install. Changing the timer or a group switch there shows up in Settings. **Done** closes the tab; **Open Settings** opens Settings.
 - [ ] Installing a newer version over the old one doesn't open the welcome page.
