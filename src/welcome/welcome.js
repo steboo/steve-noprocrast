@@ -64,8 +64,8 @@ function groups() {
 function siteStatus() {
   const n = settings.entries.filter((e) => e.enabled).length;
   return n
-    ? h("div", { class: "status on" }, `${n} ${n === 1 ? "site is" : "sites are"} switched on.`)
-    : h("div", { class: "status empty" }, "No sites are switched on yet, so nothing will be blocked. Turn on a group to start.");
+    ? h("div", { class: "status on" }, `${n} ${n === 1 ? "site is" : "sites are"} on your block list.`)
+    : h("div", { class: "status empty" }, "Your block list is empty, so nothing will be blocked. Turn on a group to add its sites.");
 }
 
 async function done() {

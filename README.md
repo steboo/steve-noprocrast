@@ -12,7 +12,7 @@ Sites come in groups: Social media, News and sports, and Games. All of them star
 
 Most sites share one timer, but any site can have its own. The timer runs on the clock, not on time spent on the site. The first visit after a block starts it again.
 
-Focus Now blocks every site that's switched on, for 30 minutes to 4 hours or a time you choose. To end it early, you type a phrase and wait 5 seconds. Settings can turn off the phrase, or ending early altogether.
+Focus Now blocks every site on your block list, for 30 minutes to 4 hours or a time you choose. To end it early, you type a phrase and wait 5 seconds. Settings can turn off the phrase, or ending early altogether.
 
 Exceptions let a page through at set times, even during a block or Focus Now. Two come set up but switched off: r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays and Monday and Thursday nights. Times follow the device's clock.
 
