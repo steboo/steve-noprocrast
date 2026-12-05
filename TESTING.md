@@ -90,7 +90,7 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 - [ ] Visit time becomes a block; open tabs move to the blocked page.
 - [ ] Restart Firefox mid-block: still blocked.
 - [ ] r/cfb allowed while reddit is blocked; r/cfb → r/all is caught.
-- [ ] Times show in the system's 12- or 24-hour format.
+- [ ] Times show in the system's 12- or 24-hour format, including the exception summaries in Settings.
 
 ## Across devices
 

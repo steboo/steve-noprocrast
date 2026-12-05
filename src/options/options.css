@@ -133,7 +133,7 @@ p.warn {
   display: grid;
   grid-template-columns: 110px 1fr;
   gap: 10px 12px;
-  align-items: center;
+  align-items: baseline;
   font-size: 13px;
 }
 

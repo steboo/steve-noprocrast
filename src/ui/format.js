@@ -4,8 +4,14 @@
 
 const MIN = 60_000;
 
-export function clock(ms) {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(ms);
+export function clock(ms, locales) {
+  return new Intl.DateTimeFormat(locales, { hour: "numeric", minute: "2-digit" }).format(ms);
+}
+
+// "19:00" as the system writes it: "7:00 PM" or "19:00".
+export function timeOfDay(hm, locales) {
+  const [h, m] = hm.split(":").map(Number);
+  return clock(new Date(2000, 0, 1, h, m), locales);
 }
 
 export function duration(ms) {

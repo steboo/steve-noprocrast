@@ -4,7 +4,7 @@
 
 import { h, render } from "../ui/dom.js";
 import { minutesInput } from "../ui/controls.js";
-import { clock, monthName, weekday } from "../ui/format.js";
+import { clock, monthName, timeOfDay, weekday } from "../ui/format.js";
 import { dropUnused, groupEntries, groupIsOn, requestAccess, toggleGroup } from "../ui/sites.js";
 import {
   addEntry, exportFileName, exportSettings, importSettings, normalizePattern, originsFor, putException, setEntryMode, touch,
@@ -147,7 +147,7 @@ function exceptionSummary(ex) {
   const parts = [ex.season ? `${mdLabel(ex.season.start)} – ${mdLabel(ex.season.end)}` : "All year"];
   for (const w of [...ex.windows].sort((a, b) => a.day - b.day || a.start.localeCompare(b.start))) {
     const day = weekday(w.day, "short");
-    parts.push(w.start === "00:00" && w.end === "23:59" ? `${day} all day` : `${day} ${w.start}–${w.end}`);
+    parts.push(w.start === "00:00" && w.end === "23:59" ? `${day} all day` : `${day} ${timeOfDay(w.start)}–${timeOfDay(w.end)}`);
   }
   return parts.join(" · ");
 }
