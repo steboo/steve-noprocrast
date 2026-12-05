@@ -10,9 +10,9 @@ Steve's Noprocrast follows least privilege: it asks only for the permissions it 
 | `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. Timers started from private windows live only in `storage.session` (memory) and are dropped once no private tabs remain. |
 | `alarms` | Wakes the background script at the exact moment a timer, Focus Now, or an exception window changes, and once a minute only while the toolbar badge is counting down (the badge is off unless you turn it on in Settings). |
 | Host permissions for default-on sites | Lets the extension see the address of tabs on those sites, so it can count a visit, catch in-app navigation (for example r/cfb → r/all), and move already-open tabs to the blocked page when a block starts. Also required for redirect rules. |
-| Optional host permissions | Default-off sites, and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
+| Optional host permission `*://*/*` | Lets the extension ask for default-off sites and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
 
-`*://*/*` appears in `optional_host_permissions` only so the extension can ask for sites you add yourself. Firefox never grants it as a whole; each request names one domain, and Firefox shows that domain in the prompt.
+`*://*/*` is the only entry in `optional_host_permissions`. Firefox only lets an extension ask for sites its manifest covers, and this one entry covers both the default-off sites and any site you add. The extension never asks for it as a whole; each request names one domain, and Firefox shows that domain in the prompt. In `about:addons` it appears as an "all websites" switch, off unless you turn it on yourself.
 
 Host permissions work per domain, not per path. Blocking `youtube.com/shorts` means the extension can see addresses on all of `youtube.com`, and `linkedin.com/feed` means all of `linkedin.com`. It reads tab addresses only; it can't read or change page content.
 

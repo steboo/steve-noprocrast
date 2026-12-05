@@ -16,10 +16,8 @@ test("host_permissions are exactly the default-on sites", () => {
   assert.deepEqual(new Set(manifest.host_permissions), originsOf(entries.filter((e) => e.enabled)));
 });
 
-test("optional_host_permissions are the default-off sites, plus any site for Add site", () => {
-  const on = originsOf(entries.filter((e) => e.enabled));
-  const off = [...originsOf(entries.filter((e) => !e.enabled))].filter((o) => !on.has(o));
-  assert.deepEqual(new Set(manifest.optional_host_permissions), new Set([...off, "*://*/*"]));
+test("optional_host_permissions is only the wildcard that covers every other site", () => {
+  assert.deepEqual(manifest.optional_host_permissions, ["*://*/*"]);
 });
 
 test("the packaged LICENSE matches the repo LICENSE", () => {
