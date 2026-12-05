@@ -6,8 +6,8 @@ import "./helpers.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addEntry, defaultSettings, exportFileName, exportSettings, fromSyncItems, importSettings, setGroupEnabled,
-  normalizePattern, originsFor, putException, toSyncItems, upgradeSettings, validateSettings, SettingsError,
+  addEntry, defaultSettings, exportFileName, exportSettings, importSettings, setGroupEnabled,
+  normalizePattern, originsFor, putException, upgradeSettings, validateSettings, SettingsError,
   MAX_EXCEPTIONS, MAX_SITES, MAX_TIMES,
 } from "../src/background/settings.js";
 
@@ -74,15 +74,6 @@ test("adding sites", () => {
   assert.equal(addEntry(s, "example.org", 6).entries.at(-1).id, 1001);
   assert.throws(() => addEntry(s, "www.example.com", 7), { code: "duplicate-site" });
   assert.throws(() => addEntry(s, "nope", 7), { code: "invalid-site" });
-});
-
-test("sync items round trip and stay under the per-item limit", () => {
-  const items = toSyncItems(base);
-  for (const [key, value] of Object.entries(items)) {
-    assert.ok(key.length + JSON.stringify(value).length < 8192, key);
-  }
-  assert.deepEqual(fromSyncItems(structuredClone(items)), base);
-  assert.equal(fromSyncItems({}), null);
 });
 
 test("export file name uses the local date", () => {

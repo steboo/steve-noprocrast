@@ -82,7 +82,6 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 - [ ] Force-stop Firefox mid-block (Android Settings → Apps → Firefox → Force stop), reopen: still blocked.
 - [ ] Leave the phone idle past the end of a block; on wake, the site is open again within a minute of using Firefox.
 - [ ] Focus Now and ending it early work from the menu's extension entry.
-- [ ] The Sync checkbox reads "Desktop only".
 
 ## Windows (Firefox desktop)
 
@@ -96,4 +95,3 @@ Load with `npm run start:android`, or install the signed `.xpi` from file (see R
 
 - [ ] **Export on Mac → import on Android.** On the Mac, change a few things (shared timer to 15 / 90, youtube.com/shorts on its own timer, a custom site, a new exception), then Settings → Export settings. Copy the file to the phone. On Android, Settings → Import settings… → pick the file → Replace. Every change shows up. If the custom site needs permission, the message says so and "Give permission" works.
 - [ ] Importing a file that isn't an export shows "That file isn't a settings export from Steve's Noprocrast."
-- [ ] Two desktops with Firefox Sync on: a change on one appears on the other after Firefox syncs. Timers and Focus Now don't follow.

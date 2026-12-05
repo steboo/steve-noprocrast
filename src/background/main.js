@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { handleFocus, handleVisit, reconcile, syncSettings } from "./reconcile.js";
+import { handleFocus, handleVisit, reconcile } from "./reconcile.js";
 
 let queue = Promise.resolve();
 
@@ -24,14 +24,7 @@ browser.runtime.onStartup.addListener(() => serial(reconcile));
 browser.alarms.onAlarm.addListener(() => serial(reconcile));
 
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && (changes.settings || changes.device)) {
-    serial(async () => {
-      await syncSettings();
-      await reconcile();
-    });
-  } else if (area === "sync") {
-    serial(syncSettings);
-  }
+  if (area === "local" && changes.settings) serial(reconcile);
 });
 
 function onUrlChange(tabId, changeInfo, tab) {

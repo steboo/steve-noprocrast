@@ -7,7 +7,7 @@ Steve's Noprocrast follows least privilege: it asks only for the permissions it 
 | Permission | Why |
 |---|---|
 | `declarativeNetRequestWithHostAccess` | Blocks sites. While a site is blocked, a rule redirects its top-level page loads to the extension's blocked page. Exceptions are higher-priority allow rules. Firefox evaluates the rules; the extension never sees the requests. Unlike plain `declarativeNetRequest`, rules only work on sites the extension has host permission for, so Firefox doesn't add a "Block content on any page" line to the install prompt. |
-| `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. Timers started from private windows live only in `storage.session` (memory) and are dropped once no private tabs remain. |
+| `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Timers started from private windows live only in `storage.session` (memory) and are dropped once no private tabs remain. |
 | `alarms` | Wakes the background script at the exact moment a timer or Focus Now ends or an exception opens or closes, and once a minute only while the toolbar badge is counting down (the badge is off unless you turn it on in Settings). |
 | Host permissions for default-on sites | Lets the extension see the address of tabs on those sites, so it can count a visit, catch in-app navigation (for example r/cfb → r/all), and move already-open tabs to the blocked page when a block starts. Also required for redirect rules. |
 | Optional host permission `*://*/*` | Lets the extension ask for default-off sites and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
@@ -29,8 +29,6 @@ Nothing from private browsing is written to disk. A visit in a private window ne
 The extension makes no network requests and loads nothing from outside its package.
 
 The manifest declares `data_collection_permissions: none`, so the install prompt says the extension doesn't collect data.
-
-If you turn on Firefox Sync in Settings, Firefox (not the extension) syncs your settings through your Mozilla account. Timers and Focus Now are never synced.
 
 ## Updates
 

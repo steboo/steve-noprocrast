@@ -9,7 +9,7 @@ import { parsePattern, EXCEPTION_RULE_BASE } from "./state.js";
 export const SCHEMA_VERSION = 1;
 export const EXPORT_FORMAT = "steve-noprocrast-settings";
 export const MAX_MINUTES = 7 * 24 * 60;
-// storage.sync holds 512 items and about 100 KB; these limits keep a full list inside both.
+// Caps on list sizes, so settings and the blocking rules built from them stay small.
 export const MAX_SITES = 300;
 export const MAX_EXCEPTIONS = 50;
 export const MAX_TIMES = 14;
@@ -197,30 +197,4 @@ export function exportFileName(now) {
   const d = new Date(now);
   const ymd = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
   return `${EXPORT_FORMAT}-${ymd}.json`;
-}
-
-// storage.sync limits each item to 8 KB, so settings are stored one item per entry and exception.
-export function toSyncItems(settings) {
-  const items = {
-    meta: { schemaVersion: settings.schemaVersion, updatedAt: settings.updatedAt },
-    shared: settings.shared,
-    prefs: settings.prefs,
-  };
-  for (const e of settings.entries) items[`entry:${e.id}`] = e;
-  for (const x of settings.exceptions) items[`exception:${x.id}`] = x;
-  return items;
-}
-
-export function fromSyncItems(items) {
-  if (!items.meta) return null;
-  const pick = (prefix) =>
-    Object.keys(items).filter((k) => k.startsWith(prefix)).sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length))).map((k) => items[k]);
-  return validateSettings({
-    schemaVersion: items.meta.schemaVersion,
-    updatedAt: items.meta.updatedAt,
-    shared: items.shared,
-    prefs: items.prefs,
-    entries: pick("entry:"),
-    exceptions: pick("exception:"),
-  });
 }

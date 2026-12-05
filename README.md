@@ -102,8 +102,7 @@ Copies installed from a signed file don't update on their own, because the exten
 
 ## Moving settings between devices
 
-- **Export and Import** (Settings → Backup and sync) work everywhere, including Android.
-- **Firefox Sync** is an option for desktop only; Firefox for Android doesn't sync extension settings yet ([bug 1625257](https://bugzilla.mozilla.org/show_bug.cgi?id=1625257)).
+Export your settings on one device and import the file on another, in Settings → Backup. This works on Android too.
 
 ## License
 

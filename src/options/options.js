@@ -19,7 +19,6 @@ const DAYS = [0, 1, 2, 3, 4, 5, 6];
 const root = document.getElementById("root");
 
 let settings = null;
-let device = {};
 let granted = new Map();
 let addValue = "";
 let siteError = "";
@@ -314,16 +313,13 @@ function backupSection() {
   const file = h("input", { type: "file", accept: "application/json,.json", hidden: true,
     onchange: (e) => { if (e.target.files[0]) readImport(e.target.files[0]); e.target.value = ""; } });
   return [
-    h("h2", {}, "Backup and sync"),
+    h("h2", {}, "Backup"),
     h("p", { class: "help" }, "Settings are your sites, timers, exceptions, and the options on this page. Running timers and Focus Now always stay on each device."),
     h("div", { class: "inline" }, h("button", { onclick: exportNow }, "Export settings"), h("button", { onclick: () => file.click() }, "Import settings…"), file),
     pendingImport && h("div", { class: "confirm" }, "Replace your current settings with the ones in this file? ",
       h("button", { class: "primary", onclick: applyImport }, "Replace"),
       h("button", { onclick: () => { pendingImport = null; draw(); } }, "Cancel")),
     backupMessage && h("p", { class: backupMessage.startsWith("Settings imported") ? "help" : "warn" }, backupMessage),
-    checkbox("sync", !!device.syncEnabled, "Sync settings with Firefox Sync",
-      "Desktop only.",
-      (on) => { device = { syncEnabled: on }; browser.storage.local.set({ device }); }),
   ];
 }
 
@@ -343,9 +339,7 @@ function draw() {
 }
 
 async function start() {
-  const stored = await browser.storage.local.get(["settings", "device"]);
-  settings = stored.settings ?? null;
-  device = stored.device ?? {};
+  settings = (await browser.storage.local.get("settings")).settings ?? null;
   browser.storage.onChanged.addListener(async (changes, area) => {
     if (area !== "local" || !changes.settings?.newValue) return;
     if (JSON.stringify(changes.settings.newValue) === JSON.stringify(settings)) return;
