@@ -37,7 +37,6 @@ npm ci
 | `npm run build` | Unsigned package in `dist/` |
 | `npm run start:mac` | Opens Firefox with the extension loaded temporarily |
 | `npm run start:android` | Same, on a phone over USB (see below) |
-| `npm run sign` | Signs a build with your AMO API keys (see below) |
 
 The extension itself is `src/`. Nothing outside `src/` goes into the package.
 
@@ -52,23 +51,6 @@ The extension itself is `src/`. Nothing outside `src/` goes into the package.
    ```bash
    ADB_DEVICE=R5CT1234567 npm run start:android
    ```
-
-## Signing
-
-Firefox only installs extensions signed by Mozilla. `npm run sign` submits the build to addons.mozilla.org (AMO) as an unlisted add-on: Mozilla signs it and hands back an `.xpi` to install yourself. To publish it on AMO instead, run `npx web-ext sign --source-dir src --channel listed --artifacts-dir dist`; listed add-ons are reviewed before they appear.
-
-1. Sign in at [addons.mozilla.org](https://addons.mozilla.org) with your Mozilla account. Turn on two-step authentication for that account; whoever controls it can sign new versions.
-2. Open [API credentials](https://addons.mozilla.org/developers/addon/api/key/) and generate a key. You get a JWT issuer (the key) and a JWT secret.
-3. Keep them out of the repo. Put them in your shell for the session:
-   ```bash
-   export WEB_EXT_API_KEY="user:12345:67"
-   export WEB_EXT_API_SECRET="your-secret"
-   ```
-4. Sign:
-   ```bash
-   npm test && npm run lint && npm run sign
-   ```
-   The signed `.xpi` lands in `dist/`. The first upload creates the add-on under your account. Signing usually takes a few minutes.
 
 ## Installing
 
@@ -91,14 +73,6 @@ Firefox doesn't run extensions in private windows unless you allow it.
 
 - **Desktop:** `about:addons` → Steve's Noprocrast → **Run in Private Windows** → Allow.
 - **Android:** Settings → Extensions → Steve's Noprocrast → turn on **Run in private browsing** (some versions call it **Allow in private browsing**).
-
-## Releasing an update
-
-1. Make the change, then bump `version` in both `src/manifest.json` and `package.json`.
-2. Run `npm test && npm run lint && npm run sign`.
-3. Install the new `.xpi` the same way as the first time, on each device. Firefox replaces the old version in place and keeps your settings and timers.
-
-Copies installed from a signed file don't update on their own, because the extension has no update server. Copies installed from AMO, if you publish there, update automatically.
 
 ## Moving settings between devices
 
