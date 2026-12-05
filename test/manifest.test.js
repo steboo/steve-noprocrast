@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 import { defaultEntries } from "../src/background/rules.js";
 import { originsFor } from "../src/background/settings.js";
 
-const manifest = JSON.parse(readFileSync(new URL("../src/manifest.json", import.meta.url), "utf8"));
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const manifest = readJson("../src/manifest.json");
 const entries = defaultEntries(0);
 const originsOf = (list) => new Set(list.flatMap((e) => originsFor(e.pattern)));
 
@@ -18,6 +19,14 @@ test("host_permissions are exactly the default-on sites", () => {
 
 test("optional_host_permissions is only the wildcard that covers every other site", () => {
   assert.deepEqual(manifest.optional_host_permissions, ["*://*/*"]);
+});
+
+test("the version is the same in manifest.json, package.json and package-lock.json", () => {
+  const pkg = readJson("../package.json");
+  const lock = readJson("../package-lock.json");
+  assert.equal(pkg.version, manifest.version);
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[""].version, manifest.version);
 });
 
 test("the packaged LICENSE matches the repo LICENSE", () => {
