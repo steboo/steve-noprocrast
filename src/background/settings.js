@@ -1,3 +1,7 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import { defaultEntries, defaultExceptions, groupOf, FIRST_CUSTOM_ID, GROUP_CUSTOM } from "./rules.js";
 import { isValidHM, isValidMD } from "./schedule.js";
 import { parsePattern, EXCEPTION_RULE_BASE } from "./state.js";

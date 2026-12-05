@@ -1,3 +1,7 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,4 +20,9 @@ test("optional_host_permissions are the default-off sites, plus any site for Add
   const on = originsOf(entries.filter((e) => e.enabled));
   const off = [...originsOf(entries.filter((e) => !e.enabled))].filter((o) => !on.has(o));
   assert.deepEqual(new Set(manifest.optional_host_permissions), new Set([...off, "*://*/*"]));
+});
+
+test("the packaged LICENSE matches the repo LICENSE", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  assert.equal(read("../src/LICENSE"), read("../LICENSE"));
 });

@@ -1,3 +1,7 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import { h, renderIfChanged } from "../ui/dom.js";
 import { countdown, duration, when } from "../ui/format.js";
 import { focusPhase, blockedEntries, timerConfig, timerPhase, SHARED } from "../background/state.js";
