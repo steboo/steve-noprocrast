@@ -8,7 +8,7 @@ Steve's Noprocrast follows least privilege: it asks only for the permissions it 
 |---|---|
 | `declarativeNetRequestWithHostAccess` | Blocks sites. While a site is blocked, a rule redirects its top-level page loads to the extension's blocked page. Exceptions are higher-priority allow rules. Firefox evaluates the rules; the extension never sees the requests. Unlike plain `declarativeNetRequest`, rules only work on sites the extension has host permission for, so Firefox doesn't add a "Block content on any page" line to the install prompt. |
 | `storage` | Saves settings, timer start times, and Focus Now in `storage.local`. Uses `storage.sync` only if you turn on Firefox Sync in Settings. Timers started from private windows live only in `storage.session` (memory) and are dropped once no private tabs remain. |
-| `alarms` | Wakes the background script at the exact moment a timer, Focus Now, or an exception window changes, and once a minute only while the toolbar badge is counting down (the badge is off unless you turn it on in Settings). |
+| `alarms` | Wakes the background script at the exact moment a timer or Focus Now ends or an exception opens or closes, and once a minute only while the toolbar badge is counting down (the badge is off unless you turn it on in Settings). |
 | Host permissions for default-on sites | Lets the extension see the address of tabs on those sites, so it can count a visit, catch in-app navigation (for example r/cfb → r/all), and move already-open tabs to the blocked page when a block starts. Also required for redirect rules. |
 | Optional host permission `*://*/*` | Lets the extension ask for default-off sites and any site you add. Firefox asks for each one when you turn it on, for that domain only. Turning a site off, or removing it, gives the permission back. |
 
@@ -18,7 +18,7 @@ Host permissions work per domain, not per path. Blocking `youtube.com/shorts` me
 
 ### Not requested
 
-`tabs`, `webNavigation`, `webRequest`, `history`, `<all_urls>`, `scripting`, `cookies`, `downloads`, `nativeMessaging`, and content scripts. Tab addresses come from host permissions alone: Firefox shows an extension a tab's URL when it has `tabs` *or* a host permission matching that URL.
+Blockers often use `tabs`, `webRequest`, or content scripts. This one uses none of them. Firefox blocks pages itself through the rules above, and shows the extension tab addresses only on sites it has host permission for.
 
 ## Private browsing
 
@@ -26,7 +26,7 @@ Nothing from private browsing is written to disk. A visit in a private window ne
 
 ## Network
 
-The extension's code makes no network requests: no `fetch`, XHR, WebSocket, analytics, remote config, remote code, fonts, or CDNs. Every file it uses is in the package.
+The extension makes no network requests and loads nothing from outside its package.
 
 The manifest declares `data_collection_permissions: none`, so the install prompt says the extension doesn't collect data.
 
@@ -61,7 +61,3 @@ Other things worth checking:
 - The background script accepts messages only from its own pages (`sender.id` check), and only `focus-*` messages.
 - Pages build their DOM with `document.createElement` and text nodes. `innerHTML` is only read (to skip redrawing unchanged content), never assigned. No `eval` or inline scripts; the default Manifest V3 content security policy applies.
 - Imported settings files are validated field by field, and unknown fields are dropped.
-
-## Reporting a problem
-
-Open an issue on the GitHub repository.

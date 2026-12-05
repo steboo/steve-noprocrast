@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Steve's Noprocrast",
   "version": "1.0.1",
-  "description": "For procrastinators: blocks habit sites when your visit time runs out. Includes game-day exceptions and a Focus Now button.",
+  "description": "Limits your visit time on doomscrolling and habit-forming websites to keep you from procrastinating. Timers are configurable. The extension supports schedule-based exceptions as well.",
   "homepage_url": "https://github.com/steboo/steve-noprocrast",
   "icons": {
     "48": "icons/icon.svg",

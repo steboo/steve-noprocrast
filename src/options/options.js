@@ -190,10 +190,10 @@ function editForm(draft) {
     h("span", { class: "lab" }, "Each week"),
     h("span", {},
       draft.windows.map((w, i) => h("div", { class: "win" },
-        select(`win-${i}-day`, `Day, time ${i + 1}`, days, w.day, (v) => { w.day = Number(v); }),
-        h("input", { id: `win-${i}-start`, type: "time", value: w.start, "aria-label": `Start, time ${i + 1}`, oninput: (e) => { w.start = e.target.value; } }),
+        select(`win-${i}-day`, `Day for time ${i + 1}`, days, w.day, (v) => { w.day = Number(v); }),
+        h("input", { id: `win-${i}-start`, type: "time", value: w.start, "aria-label": `Start of time ${i + 1}`, oninput: (e) => { w.start = e.target.value; } }),
         " to ",
-        h("input", { id: `win-${i}-end`, type: "time", value: w.end, "aria-label": `End, time ${i + 1}`, oninput: (e) => { w.end = e.target.value; } }),
+        h("input", { id: `win-${i}-end`, type: "time", value: w.end, "aria-label": `End of time ${i + 1}`, oninput: (e) => { w.end = e.target.value; } }),
         h("button", { "aria-label": `Remove time ${i + 1}`, onclick: () => { draft.windows.splice(i, 1); draw(); } }, "Remove"))),
       draft.windows.length < MAX_TIMES
         ? h("button", { onclick: () => { draft.windows.push({ day: 6, start: "00:00", end: "23:59" }); draw(); } }, "Add a time")
@@ -218,7 +218,7 @@ function saveException(draft) {
   const timesOk = draft.windows.every((w) => /^\d\d:\d\d$/.test(w.start) && /^\d\d:\d\d$/.test(w.end));
   exceptionError = !domain || domain.includes("/") ? "Enter a site like reddit.com."
     : !pathOk ? "Enter a path like /r/cfb, or leave it empty."
-      : !timesOk ? "Enter a start and end time for each row." : "";
+      : !timesOk ? "Enter a start and end for every time." : "";
   if (exceptionError) return draw();
   let next;
   try {
@@ -248,7 +248,7 @@ function exceptionsSection() {
   });
   if (editing && !settings.exceptions.some((x) => x.id === editing.id)) rows.push(h("div", { class: "ex editing" }, editForm(editing)));
   return [
-    h("h2", {}, "Game-day exceptions"),
+    h("h2", {}, "Exceptions"),
     h("p", { class: "help" }, "Let specific pages through at set times, even while the rest of the site is blocked. Times use this device's clock."),
     rows.length ? h("div", { class: "card" }, rows) : null,
     h("div", { class: "add" }, h("button", { onclick: () => {
@@ -306,7 +306,7 @@ async function applyImport() {
   settings = next;
   await refreshGrants();
   const missing = settings.entries.filter((e) => e.enabled && !granted.get(e.id)).length;
-  backupMessage = missing ? `Settings imported. ${missing} ${plural(missing, "site needs", "sites need")} permission — see Sites above.` : "Settings imported.";
+  backupMessage = missing ? `Settings imported. Give permission for ${missing} ${plural(missing, "site", "sites")} under Sites above.` : "Settings imported.";
   await save(next);
 }
 

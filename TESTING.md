@@ -10,7 +10,7 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Install and permissions
 - [ ] The install prompt lists the default-on sites and "doesn't require data collection", and no "Block content on any page" line.
-- [ ] Blocking works after install with no extra steps: a blocked site shows the blocked page, and an open game-day exception still loads. Check on desktop and Android.
+- [ ] Blocking works after install with no extra steps: a blocked site shows the blocked page, and an open exception still loads. Check on desktop and Android.
 - [ ] The extension appears in the Extensions (puzzle piece) menu, and opening it there shows the popup.
 - [ ] The welcome page opens once after a first install. Changing the timer or a group switch there shows up in Settings. **Done** closes the tab; **Open Settings** opens Settings.
 - [ ] Installing a newer version over the old one doesn't open the welcome page.
@@ -39,17 +39,17 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 - [ ] Restart during visit time: the block still starts on time.
 - [ ] Restart after the block should have ended: everything is open.
 
-### Game-day exceptions
+### Exceptions
 - [ ] On a fresh install, r/cfb and r/nfl are listed in Settings but switched off. Turn r/cfb on for the checks below.
-- [ ] **r/cfb allowed while reddit is blocked.** During an open window (a Saturday in season, or the temporary exception), with reddit blocked: reddit.com/r/cfb loads on www., old., and new. reddit.
+- [ ] **r/cfb allowed while reddit is blocked.** While the exception is open (a Saturday in season, or the temporary exception), with reddit blocked: reddit.com/r/cfb loads on www., old., and new. reddit.
 - [ ] r/cfbmemes stays blocked.
 - [ ] **r/cfb → r/all is caught.** From r/cfb, click through to r/all (or the reddit logo): the tab switches to the blocked page.
-- [ ] With reddit not blocked, browsing r/cfb during an open window doesn't start the shared visit time: after the visit time has passed, x.com still opens.
-- [ ] Settings shows "Open now" during the window and "Next: …" outside it.
+- [ ] With reddit not blocked, browsing r/cfb while the exception is open doesn't start the shared visit time: after the visit time has passed, x.com still opens.
+- [ ] Settings shows "Open now" while it's open and "Next: …" otherwise.
 
 ### Focus Now
 - [ ] Focus Now 30 min blocks every enabled site; with the badge option on, the badge is blue.
-- [ ] During an open game-day window, r/cfb stays open during Focus Now while the rest of reddit is blocked.
+- [ ] While the r/cfb exception is open, Focus Now still lets r/cfb through and blocks the rest of reddit.
 - [ ] **End early:** "End early" asks for the phrase. "Procrastinate" stays off until the phrase matches. After 5 seconds Focus ends, even if the popup was closed during the wait.
 - [ ] "Keep focusing" during the wait cancels it.
 - [ ] With the phrase-and-wait setting off, "End early" ends Focus at once.

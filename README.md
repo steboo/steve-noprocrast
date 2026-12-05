@@ -1,21 +1,24 @@
 # Steve's Noprocrast
 
-A small Firefox extension for procrastinators. Your first visit to a site on your list starts a timer, 10 minutes by default. When it runs out, the extension blocks every site on the list for a set time, 2 hours by default, then lets you back in. Both times are configurable.
+Steve's Noprocrast is a Firefox extension that limits your visit time on doomscrolling and habit-forming websites to keep you from procrastinating. Your first visit to a site on your list starts a timer, 10 minutes by default. When it runs out, every site on the list is blocked for 2 hours by default. Both times are configurable. Exceptions can be configured to allow a page through on a schedule.
 
-It's built to break muscle memory, not to stop a determined person.
+I built this extension to help me break my muscle memory. It won't stop a determined person from accessing any site.
 
 Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on Android.
 
 ## How it works
 
-- **Welcome page.** Opens once after you install, with the timer and the site groups.
-- **Sites.** Each entry is a domain (covers all subdomains) or a domain plus a path, like `youtube.com/shorts`. Sites come in groups: Social media (feeds that change every visit) is on by default; News and sports and Games are off. Each group has an **All** switch. To add your own, type it into **Add site** in Settings; Firefox asks for permission for that one site.
-- **Shared timer.** Your first visit to any site on the shared timer starts your visit time (10 minutes by default). It runs on the clock, not on time spent on the site. When it ends, every site on the shared timer is blocked (2 hours by default). The next visit after the block starts a new visit time.
-- **Own timer.** Any site can have its own visit time and block length instead, separate from the shared timer.
-- **Focus Now.** Blocks every enabled site for 30 minutes to 4 hours, or a custom time. By default you can end it early by typing a phrase and waiting 5 seconds. Settings can turn off ending early, or the phrase and wait.
-- **Game-day exceptions.** Let specific pages through at set times, even while the rest of the site is blocked. Two come set up but switched off: r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays, Monday nights, and Thursday nights. Open exceptions also apply during Focus Now. Times use the device's clock.
-- **Blocked page.** A blocked site shows a quiet page with when it comes back. Tabs already open on a site are switched to this page when the block starts.
-- **Private windows.** Blocks and Focus Now apply in private windows too, if you allow the extension there. A visit in a private window uses a timer that's already running; otherwise it starts a separate timer that only affects private windows, is never saved to disk, and is forgotten once you close your last private window.
+Sites come in groups. Social media is on by default; News and sports and Games are off. You can also turn sites on one at a time, or add your own in Settings. Firefox asks for permission for each site you turn on.
+
+Most sites share one timer, but any site can have its own. The timer runs on the clock, not on time spent on the site. The first visit after a block starts it again.
+
+Focus Now blocks every site that's switched on, for 30 minutes to 4 hours or a time you choose. To end it early, you type a phrase and wait 5 seconds. Settings can turn off the phrase, or ending early altogether.
+
+Exceptions let a page through at set times, even during a block or Focus Now. Two come set up but switched off: r/cfb on fall Friday nights and Saturdays, and r/nfl on Sundays and Monday and Thursday nights. Times follow the device's clock.
+
+A blocked site shows when it comes back. Tabs already open on it switch to the blocked page when the block starts.
+
+Blocks and Focus Now also apply in private windows if you allow the extension there. A private visit uses a timer that's already running; otherwise it starts one that only affects private windows and is forgotten when you close the last one.
 
 Nothing leaves your browser. The extension makes no network requests. See [SECURITY.md](SECURITY.md).
 

@@ -1,7 +1,7 @@
 {
   "name": "steve-noprocrast",
   "version": "1.0.1",
-  "description": "Firefox extension that adds friction to habit sites: a short allowance, then a pause.",
+  "description": "Firefox extension that limits your visit time on doomscrolling and habit-forming websites.",
   "license": "MPL-2.0",
   "private": true,
   "type": "module",
