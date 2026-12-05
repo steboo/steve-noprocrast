@@ -10,10 +10,12 @@ import {
   normalizeState, blockedEntries, recordVisit, BADGE_COLORS, EXCEPTION_RULE_BASE, FOCUS_END_WAIT_MS,
   mergePrivate, privateRules, recordPrivateVisit, PRIVATE_RULE_BASE,
 } from "../src/background/state.js";
-import { defaultSettings, setEntryMode, updateEntry } from "../src/background/settings.js";
+import { defaultSettings, setEntryMode, setGroupEnabled, updateEntry } from "../src/background/settings.js";
+import { GROUP_SOCIAL } from "../src/background/rules.js";
 
 const T0 = at(2026, 6, 10, 9, 0); // a Wednesday in June: no exception windows open
-const base = { ...defaultSettings(0), exceptions: defaultSettings(0).exceptions.map((ex) => ({ ...ex, enabled: true })) };
+const withSocial = setGroupEnabled(defaultSettings(0), GROUP_SOCIAL, true, 0);
+const base = { ...withSocial, exceptions: withSocial.exceptions.map((ex) => ({ ...ex, enabled: true })) };
 const idOf = (s, pattern) => s.entries.find((e) => e.pattern === pattern).id;
 const REDDIT = idOf(base, "reddit.com");
 const X = idOf(base, "x.com");
@@ -256,7 +258,7 @@ test("private-only blocks become session rules limited to private tabs", () => {
 });
 
 test("the r/cfb and r/nfl exceptions come preloaded but off", () => {
-  const defaults = defaultSettings(0);
+  const defaults = withSocial;
   assert.deepEqual(defaults.exceptions.map((ex) => `${ex.domain}${ex.path}`), ["reddit.com/r/cfb", "reddit.com/r/nfl"]);
   assert.ok(defaults.exceptions.every((ex) => !ex.enabled));
   const sat = at(2026, 9, 5, 14, 0);

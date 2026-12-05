@@ -61,6 +61,13 @@ function groups() {
       h("span", {}, h("b", {}, label), h("small", {}, examples(group, names))))));
 }
 
+function siteStatus() {
+  const n = settings.entries.filter((e) => e.enabled).length;
+  return n
+    ? h("div", { class: "status on" }, `${n} ${n === 1 ? "site is" : "sites are"} switched on.`)
+    : h("div", { class: "status empty" }, "No sites are switched on yet, so nothing will be blocked. Turn on a group to start.");
+}
+
 async function done() {
   const tab = await browser.tabs.getCurrent();
   if (tab) browser.tabs.remove(tab.id);
@@ -80,19 +87,21 @@ function draw() {
       h("img", { src: "../icons/icon.svg", alt: "" }),
       h("div", {},
         h("h1", {}, "Welcome to Steve's Noprocrast"),
-        h("p", {}, "Your first visit to a site on your list starts your visit time. When it runs out, those sites are blocked for the time you set below, then open again."))),
+        h("p", {}, "Start by choosing what to block. You can change it later in Settings."))),
     permissionNotice(),
-    h("h2", {}, "Timer"),
-    timer(),
     h("h2", {}, "What to block"),
     groups(),
-    h("p", {}, "Turning on a group asks Firefox for permission to see addresses on those sites. Pick individual sites in Settings."),
+    siteStatus(),
+    h("p", {}, "Turning on a group asks Firefox for permission to see addresses on those sites."),
+    h("h2", {}, "Timer"),
+    h("p", {}, "Your first visit to a site on your list starts your visit time. When it runs out, those sites are blocked for the time you set below."),
+    timer(),
     h("h2", {}, `Private ${where}`),
     h("p", {}, `Firefox doesn't run extensions in private ${where} unless you allow it. To block sites there too:`, privateSteps),
     h("h2", {}, "More settings"),
     h("p", {}, "Choose individual sites, add your own, give a site its own timer, set exceptions, and more in Settings.", settingsSteps),
     h("div", { class: "actions" },
-      h("button", { class: "primary", onclick: done }, "Done"),
+      h("button", { class: settings.entries.some((e) => e.enabled) ? "primary" : "", onclick: done }, "Done"),
       h("button", { onclick: () => browser.runtime.openOptionsPage() }, "Open Settings")),
     h("p", {}, "Changes are saved as you make them."));
 }

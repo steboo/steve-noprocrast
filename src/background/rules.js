@@ -14,7 +14,7 @@ export function groupOf(entry) {
 
 // IDs are permanent: they key timers and blocking rules. New sites get new IDs.
 const BUILTIN = {
-  [GROUP_SOCIAL]: { enabled: true, sites: [
+  [GROUP_SOCIAL]: { enabled: false, sites: [
     [1, "reddit.com"],
     [2, "redd.it"],
     [3, "x.com"],

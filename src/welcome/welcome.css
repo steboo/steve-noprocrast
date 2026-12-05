@@ -87,8 +87,30 @@ p {
   font-size: 12.5px;
 }
 
-.card + p {
+.status {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.status.empty {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-line);
+  color: var(--amber);
+}
+
+.status.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status + p {
   margin-top: 6px;
+}
+
+p + .timer {
+  margin-top: 8px;
 }
 
 .actions {

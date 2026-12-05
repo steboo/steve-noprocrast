@@ -16,9 +16,8 @@ export function requestAccess(patterns, then) {
 
 // Gives back optional site permissions that no enabled entry needs anymore.
 export async function dropUnused(settings, patterns) {
-  const required = new Set(browser.runtime.getManifest().host_permissions);
   const used = new Set(settings.entries.filter((e) => e.enabled).map((e) => originOf(e.pattern)));
-  const origins = unique(patterns.map(originOf)).filter((o) => !required.has(o) && !used.has(o));
+  const origins = unique(patterns.map(originOf)).filter((o) => !used.has(o));
   if (origins.length) await browser.permissions.remove({ origins }).catch(() => {});
 }
 

@@ -8,7 +8,7 @@ Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on A
 
 ## How it works
 
-Sites come in groups. Social media is on by default; News and sports and Games are off. You can also turn sites on one at a time, or add your own in Settings. Firefox asks for permission for each site you turn on.
+Sites come in groups: Social media, News and sports, and Games. All of them start off; turn on the ones you want on the welcome page or in Settings. You can also turn sites on one at a time, or add your own. Firefox asks for permission for each site you turn on.
 
 Most sites share one timer, but any site can have its own. The timer runs on the clock, not on time spent on the site. The first visit after a block starts it again.
 

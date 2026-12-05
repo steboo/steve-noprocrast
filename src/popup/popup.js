@@ -125,6 +125,13 @@ function phraseView(data, focus) {
   ];
 }
 
+function emptyView() {
+  return h("div", { class: "status" },
+    h("div", { class: "big" }, "No sites are configured."),
+    h("div", { class: "small" }, "Click the button below to choose sites to add to the noprocrast block list."),
+    h("div", { class: "btns", style: "margin-top:10px" }, h("button", { class: "primary", onclick: openSettings }, "Choose sites")));
+}
+
 function countdownView(data, focus) {
   return h("div", { class: "status focus center" },
     h("div", { class: "small" }, "Focus Now ends in"),
@@ -141,7 +148,9 @@ async function refresh() {
   if (!focus.active && view === "phrase") view = "main";
   const title = h("h1", {}, "Steve's Noprocrast");
   const count = document.getElementById("count");
-  if (focus.active && focus.ending && count) {
+  if (!data.settings.entries.some((e) => e.enabled)) {
+    renderIfChanged(root, title, emptyView());
+  } else if (focus.active && focus.ending && count) {
     count.textContent = countdown(focus.until - data.now);
   } else if (focus.active && focus.ending) {
     renderIfChanged(root, title, countdownView(data, focus));

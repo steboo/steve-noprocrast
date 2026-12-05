@@ -90,10 +90,10 @@ test("ending Focus Now early is allowed by default, including in older exports",
   assert.equal(importSettings(exportSettings(off, 1), 2).prefs.allowEndEarly, false);
 });
 
-test("social media starts on; news, sports, and games start off", () => {
+test("every built-in group starts off", () => {
   const groups = {};
   for (const e of base.entries) (groups[e.group] ??= new Set()).add(e.enabled);
-  assert.deepEqual(groups, { social: new Set([true]), news: new Set([false]), games: new Set([false]) });
+  assert.deepEqual(groups, { social: new Set([false]), news: new Set([false]), games: new Set([false]) });
 });
 
 test("built-in IDs stay fixed", () => {

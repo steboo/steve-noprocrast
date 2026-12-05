@@ -9,12 +9,13 @@ Unit tests cover the timing and matching logic (`npm test`). This list covers wh
 Load with `npm run start:mac`, or install the signed `.xpi`.
 
 ### Install and permissions
-- [ ] The install prompt lists the default-on sites and "doesn't require data collection", and no "Block content on any page" line.
-- [ ] Blocking works after install with no extra steps: a blocked site shows the blocked page, and an open exception still loads. Check on desktop and Android.
+- [ ] The install prompt asks for no site access, says the extension "doesn't require data collection", and has no "Block content on any page" line.
+- [ ] After install, every group on the welcome page is off and nothing is blocked. Turning on Social media there shows one Firefox prompt; after **Allow**, blocking works. Leave Social media on for the checks below. Check on desktop and Android.
 - [ ] The extension appears in the Extensions (puzzle piece) menu, and opening it there shows the popup.
 - [ ] The welcome page opens once after a first install. Changing the timer or a group switch there shows up in Settings. **Done** closes the tab; **Open Settings** opens Settings.
 - [ ] Installing a newer version over the old one doesn't open the welcome page.
-- [ ] Settings shows no "Needs permission" rows for default-on sites.
+- [ ] With Social media on, Settings shows no "Needs permission" rows.
+- [ ] With every site off, the popup says "No sites are configured." and has no Focus Now buttons. **Choose sites** opens Settings.
 - [ ] Turning on `cnn.com` shows a Firefox prompt naming only cnn.com. **Allow** turns it on; **Don't allow** leaves it off.
 - [ ] Turning `cnn.com` back off removes it from `about:addons` → Permissions.
 - [ ] The **All** switch on News and sports shows one Firefox prompt for every site in the group, then turns them all on. Turning it off turns them all off and removes their permissions.
@@ -72,8 +73,8 @@ Load with `npm run start:mac`, or install the signed `.xpi`.
 
 Load with `npm run start:android`, or install the signed `.xpi` from file (see README).
 
-- [ ] **First check: the blocked page loads.** Start Focus Now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
-- [ ] The welcome page opens after install, with Android menu paths. If it shows "Firefox needs your permission", **Give permission** clears it.
+- [ ] **First check: the blocked page loads.** Turn on Social media, start Focus Now and open reddit.com. If you see an error page instead of the blocked page, redirects to the extension page aren't working on this Firefox version. Note it before continuing.
+- [ ] The welcome page opens after install, with Android menu paths and every group off. Turning on Social media shows one Firefox prompt.
 - [ ] Settings shows no "Needs permission" rows, or "Give permission" fixes them.
 - [ ] Visit time becomes a block, as on desktop.
 - [ ] Open tabs move to the blocked page when a block starts. Background tabs Firefox has unloaded may only switch when you open them; that's expected.

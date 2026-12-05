@@ -6,15 +6,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { defaultEntries } from "../src/background/rules.js";
-import { originsFor } from "../src/background/settings.js";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const manifest = readJson("../src/manifest.json");
 const entries = defaultEntries(0);
-const originsOf = (list) => new Set(list.flatMap((e) => originsFor(e.pattern)));
 
-test("host_permissions are exactly the default-on sites", () => {
-  assert.deepEqual(new Set(manifest.host_permissions), originsOf(entries.filter((e) => e.enabled)));
+test("the manifest asks for no site access, and no built-in site starts on", () => {
+  assert.equal(manifest.host_permissions, undefined);
+  assert.deepEqual(entries.filter((e) => e.enabled), []);
 });
 
 test("optional_host_permissions is only the wildcard that covers every other site", () => {

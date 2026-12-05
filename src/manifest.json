@@ -28,27 +28,6 @@
     "storage",
     "alarms"
   ],
-  "host_permissions": [
-    "*://*.reddit.com/*",
-    "*://*.redd.it/*",
-    "*://*.x.com/*",
-    "*://*.twitter.com/*",
-    "*://*.facebook.com/*",
-    "*://*.instagram.com/*",
-    "*://*.threads.com/*",
-    "*://*.threads.net/*",
-    "*://*.tiktok.com/*",
-    "*://*.bsky.app/*",
-    "*://*.tumblr.com/*",
-    "*://*.pinterest.com/*",
-    "*://*.9gag.com/*",
-    "*://*.imgur.com/*",
-    "*://*.youtube.com/*",
-    "*://*.linkedin.com/*",
-    "*://*.twitch.tv/*",
-    "*://*.quora.com/*",
-    "*://*.kick.com/*"
-  ],
   "optional_host_permissions": [
     "*://*/*"
   ],
