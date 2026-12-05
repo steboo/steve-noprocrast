@@ -6,6 +6,8 @@ I built this extension to help me break my muscle memory. It won't stop a determ
 
 Runs on Firefox 140 or later on macOS and Windows, and Firefox 142 or later on Android.
 
+![The blocked page for reddit.com, with the popup showing Focus Now running](docs/screenshots/noprocrast-reddit-blocked-focus-now.png)
+
 ## How it works
 
 Sites come in groups: Social media, News and sports, and Games. All of them start off; turn on the ones you want on the welcome page or in Settings. You can also turn sites on one at a time, or add your own. Firefox asks for permission for each site you turn on.
