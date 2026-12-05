@@ -21,7 +21,7 @@ Nothing leaves your browser. The extension makes no network requests. See [SECUR
 
 ## Development
 
-Requires Node.js 20 or newer and Firefox.
+Requires Node.js 22.12 or newer and Firefox.
 
 ```bash
 npm ci
