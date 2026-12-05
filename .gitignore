@@ -3,3 +3,4 @@ dist/
 .web-extension-id
 .claude/
 .DS_Store
+src/.amo-upload-uuid

@@ -2,6 +2,7 @@ import { h, renderIfChanged } from "../ui/dom.js";
 import { countdown, duration, when } from "../ui/format.js";
 import { focusPhase, blockedEntries, timerConfig, timerPhase, SHARED } from "../background/state.js";
 import { missingEntries, viewState } from "../ui/sites.js";
+import { MAX_MINUTES } from "../background/settings.js";
 
 const PHRASE = "I am choosing to stop focusing";
 const MIN = 60_000;
@@ -84,11 +85,11 @@ function focusControls(active) {
   if (view === "custom") {
     return [h("div", { class: "label" }, active ? "Extend" : "Focus Now"),
       h("div", { class: "btns" },
-        h("input", { id: "custom-min", type: "number", min: 1, max: 10080, value: customMinutes, oninput: (e) => { customMinutes = e.target.value; } }),
+        h("input", { id: "custom-min", type: "number", min: 1, max: MAX_MINUTES, value: customMinutes, "aria-label": "Focus Now length, in minutes", oninput: (e) => { customMinutes = e.target.value; } }),
         h("span", {}, "minutes"),
         h("button", { class: "primary", onclick: () => {
           const minutes = Number(customMinutes);
-          if (Number.isInteger(minutes) && minutes >= 1 && minutes <= 10080) send({ type: "focus-start", minutes, extend: active });
+          if (Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_MINUTES) send({ type: "focus-start", minutes, extend: active });
         } }, "Start"),
         h("button", { onclick: () => { view = "main"; refresh(); } }, "Cancel"))];
   }
@@ -114,7 +115,7 @@ function phraseView(data, focus) {
     h("div", { class: "status focus" }, h("div", { class: "big" }, `Focus Now until ${when(focus.until, data.now)}`)),
     h("div", {}, "To end Focus Now early, type:"),
     h("div", { class: "phrase" }, PHRASE),
-    h("input", { id: "phrase", type: "text", autocomplete: "off", spellcheck: false,
+    h("input", { id: "phrase", type: "text", autocomplete: "off", spellcheck: false, "aria-label": "Phrase to end Focus Now early",
       oninput: (e) => { start.disabled = normalizeText(e.target.value) !== normalizeText(PHRASE); } }),
     h("div", { class: "btns" }, start, h("button", { onclick: () => { view = "main"; refresh(); } }, "Keep focusing")),
   ];

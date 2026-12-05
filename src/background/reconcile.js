@@ -2,10 +2,9 @@ import {
   blockedEntries, blockingEntry, computeDesiredState, emptyState, mergePrivate, normalizeState, parsePattern,
   privateRules, recordPrivateVisit, recordVisit, BLOCKED_PAGE, PRIVATE_TIMERS_KEY,
 } from "./state.js";
-import { defaultSettings, fromSyncItems, toSyncItems } from "./settings.js";
+import { defaultSettings, fromSyncItems, toSyncItems, upgradeSettings, MAX_MINUTES } from "./settings.js";
 
 const MIN = 60_000;
-const MAX_FOCUS_MIN = 7 * 24 * 60;
 
 export async function load() {
   const { settings, state } = await browser.storage.local.get(["settings", "state"]);
@@ -93,6 +92,12 @@ export async function reconcile() {
   if (!settings) {
     settings = defaultSettings(now);
     await browser.storage.local.set({ settings });
+  } else {
+    const upgraded = upgradeSettings(settings);
+    if (JSON.stringify(upgraded) !== JSON.stringify(settings)) {
+      settings = upgraded;
+      await browser.storage.local.set({ settings });
+    }
   }
   const normalized = normalizeState(settings, state, now);
   if (JSON.stringify(normalized) !== JSON.stringify(state)) {
@@ -146,7 +151,7 @@ export async function handleFocus(message) {
   let focus = current.focus;
   if (message.type === "focus-start") {
     const minutes = message.minutes;
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_FOCUS_MIN) return;
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) return;
     const running = focus && focus.endRequestedAt == null ? focus.until : null;
     const until = message.extend && running ? running + minutes * MIN : Math.max(running ?? 0, now + minutes * MIN);
     focus = { startedAt: now, until, endRequestedAt: null };
@@ -169,19 +174,27 @@ async function pushToSync(settings) {
   if (stale.length) await browser.storage.sync.remove(stale);
 }
 
-// Whole-settings last-writer-wins by updatedAt.
+// Whole-settings last-writer-wins by updatedAt, with two exceptions: the first sync after
+// Sync is turned on adopts the settings already in Sync, and settings this version can't
+// read are left alone.
 export async function syncSettings() {
   const { device, settings } = await browser.storage.local.get(["device", "settings"]);
   if (!device?.syncEnabled || !settings) return;
-  let remote = null;
-  try {
-    remote = fromSyncItems(await browser.storage.sync.get(null));
-  } catch {
-    remote = null;
-  }
-  if (remote && remote.updatedAt > settings.updatedAt) {
-    await browser.storage.local.set({ settings: remote });
-  } else if (!remote || remote.updatedAt < settings.updatedAt) {
+  const items = await browser.storage.sync.get(null);
+  if (!items.meta) {
     await pushToSync(settings);
+  } else {
+    let remote;
+    try {
+      remote = fromSyncItems(items);
+    } catch {
+      return;
+    }
+    if (!device.syncJoined || remote.updatedAt > settings.updatedAt) {
+      if (JSON.stringify(remote) !== JSON.stringify(settings)) await browser.storage.local.set({ settings: remote });
+    } else if (remote.updatedAt < settings.updatedAt) {
+      await pushToSync(settings);
+    }
   }
+  if (!device.syncJoined) await browser.storage.local.set({ device: { ...device, syncJoined: true } });
 }

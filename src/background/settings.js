@@ -1,10 +1,14 @@
 import { defaultEntries, defaultExceptions, groupOf, FIRST_CUSTOM_ID, GROUP_CUSTOM } from "./rules.js";
 import { isValidHM, isValidMD } from "./schedule.js";
-import { parsePattern } from "./state.js";
+import { parsePattern, EXCEPTION_RULE_BASE } from "./state.js";
 
 export const SCHEMA_VERSION = 1;
 export const EXPORT_FORMAT = "steve-noprocrast-settings";
-const MAX_MINUTES = 7 * 24 * 60;
+export const MAX_MINUTES = 7 * 24 * 60;
+// storage.sync holds 512 items and about 100 KB; these limits keep a full list inside both.
+export const MAX_SITES = 300;
+export const MAX_EXCEPTIONS = 50;
+export const MAX_TIMES = 14;
 
 export function defaultSettings(now) {
   return {
@@ -38,6 +42,7 @@ export function addEntry(settings, input, now) {
   const pattern = normalizePattern(input);
   if (!pattern) throw new SettingsError("invalid-site");
   if (settings.entries.some((e) => e.pattern === pattern)) throw new SettingsError("duplicate-site");
+  if (settings.entries.length >= MAX_SITES) throw new SettingsError("too-many-sites");
   const id = Math.max(FIRST_CUSTOM_ID - 1, ...settings.entries.map((e) => e.id)) + 1;
   const entry = {
     id, pattern, enabled: true, group: GROUP_CUSTOM, builtin: false,
@@ -63,6 +68,15 @@ export function setGroupEnabled(settings, group, enabled, now) {
   return touch({ ...settings, entries }, now);
 }
 
+export function putException(settings, exception, now) {
+  const exists = settings.exceptions.some((x) => x.id === exception.id);
+  if (!exists && settings.exceptions.length >= MAX_EXCEPTIONS) throw new SettingsError("too-many-exceptions");
+  if (exception.windows.length > MAX_TIMES) throw new SettingsError("too-many-times");
+  const saved = { ...exception, updatedAt: now };
+  const exceptions = exists ? settings.exceptions.map((x) => (x.id === saved.id ? saved : x)) : [...settings.exceptions, saved];
+  return touch({ ...settings, exceptions }, now);
+}
+
 export function touch(settings, now) {
   return { ...settings, updatedAt: now };
 }
@@ -75,6 +89,8 @@ export class SettingsError extends Error {
 }
 
 const isInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+// Rule IDs are built from these IDs, so they must stay below the exception rule range.
+const MAX_ID = EXCEPTION_RULE_BASE - 1;
 const isBool = (b) => typeof b === "boolean";
 const isTime = (t) => Number.isFinite(t) && t >= 0;
 const minutesOrNull = (n) => n === null || isInt(n, 1, MAX_MINUTES);
@@ -84,7 +100,7 @@ function check(ok) {
 }
 
 function cleanEntry(e) {
-  check(e && isInt(e.id, 1, 1e6) && isBool(e.enabled) && ["shared", "per-site"].includes(e.mode));
+  check(e && isInt(e.id, 1, MAX_ID) && isBool(e.enabled) && ["shared", "per-site"].includes(e.mode));
   const pattern = normalizePattern(e.pattern);
   check(pattern === e.pattern);
   check(minutesOrNull(e.maxVisit) && minutesOrNull(e.minAway));
@@ -97,12 +113,12 @@ function cleanEntry(e) {
 }
 
 function cleanException(x) {
-  check(x && isInt(x.id, 1, 1e6) && isBool(x.enabled));
+  check(x && isInt(x.id, 1, MAX_ID) && isBool(x.enabled));
   const domain = normalizePattern(x.domain);
   check(domain && !domain.includes("/") && domain === x.domain);
   check(typeof x.path === "string" && (x.path === "" || PATH.test(x.path.toLowerCase())));
   check(x.season === null || (x.season && isValidMD(x.season.start) && isValidMD(x.season.end)));
-  check(Array.isArray(x.windows) && x.windows.length <= 50);
+  check(Array.isArray(x.windows) && x.windows.length <= MAX_TIMES);
   const windows = x.windows.map((w) => {
     check(w && isInt(w.day, 0, 6) && isValidHM(w.start) && isValidHM(w.end));
     return { day: w.day, start: w.start, end: w.end };
@@ -126,8 +142,8 @@ export function validateSettings(s) {
   check(s.prefs && isBool(s.prefs.focusFriction));
   check(s.prefs.allowEndEarly === undefined || isBool(s.prefs.allowEndEarly));
   check(s.prefs.showBadge === undefined || isBool(s.prefs.showBadge));
-  check(Array.isArray(s.entries) && s.entries.length <= 500);
-  check(Array.isArray(s.exceptions) && s.exceptions.length <= 200);
+  check(Array.isArray(s.entries) && s.entries.length <= MAX_SITES);
+  check(Array.isArray(s.exceptions) && s.exceptions.length <= MAX_EXCEPTIONS);
   const entries = s.entries.map(cleanEntry);
   const exceptions = s.exceptions.map(cleanException);
   uniqueIds(entries);
@@ -147,6 +163,15 @@ export function validateSettings(s) {
     entries,
     exceptions,
   };
+}
+
+// Settings saved by an older version: fill in newer options with their defaults and drop removed ones.
+export function upgradeSettings(settings) {
+  try {
+    return validateSettings(settings);
+  } catch {
+    return settings;
+  }
 }
 
 export function exportSettings(settings, now) {

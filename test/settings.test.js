@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   addEntry, defaultSettings, exportFileName, exportSettings, fromSyncItems, importSettings, setGroupEnabled,
-  normalizePattern, originsFor, toSyncItems, validateSettings, SettingsError,
+  normalizePattern, originsFor, putException, toSyncItems, upgradeSettings, validateSettings, SettingsError,
+  MAX_EXCEPTIONS, MAX_SITES, MAX_TIMES,
 } from "../src/background/settings.js";
 
 const base = defaultSettings(1000);
@@ -138,4 +139,55 @@ test("older exports with the removed Focus Now exceptions option still import", 
   const older = structuredClone(base);
   older.prefs.focusOverridesExceptions = true;
   assert.equal("focusOverridesExceptions" in importSettings(exportSettings(older, 1), 2).prefs, false);
+});
+
+test("import rejects IDs that would collide with exception rule IDs", () => {
+  const rejected = (mutate) => {
+    const s = structuredClone(base);
+    mutate(s);
+    assert.throws(() => importSettings(exportSettings(s, 1), 2), { code: "invalid-file" });
+  };
+  rejected((s) => { s.entries.at(-1).id = 100_000; });
+  rejected((s) => { s.exceptions[0].id = 100_000; });
+  const ok = structuredClone(base);
+  ok.entries.at(-1).id = 99_999;
+  ok.exceptions[0].id = 99_999;
+  assert.equal(importSettings(exportSettings(ok, 1), 2).entries.at(-1).id, 99_999);
+});
+
+test("settings saved before newer options existed get their defaults", () => {
+  const older = structuredClone(base);
+  delete older.prefs.allowEndEarly;
+  delete older.prefs.showBadge;
+  older.prefs.revealVisitTime = false;
+  older.prefs.focusOverridesExceptions = false;
+  const upgraded = upgradeSettings(older);
+  assert.equal(upgraded.prefs.allowEndEarly, true);
+  assert.equal(upgraded.prefs.showBadge, false);
+  assert.equal("revealVisitTime" in upgraded.prefs, false);
+  assert.equal("focusOverridesExceptions" in upgraded.prefs, false);
+  assert.deepEqual(upgradeSettings(base), base, "current settings are unchanged");
+});
+
+test("the site list stops at its limit", () => {
+  let s = base;
+  for (let i = 0; s.entries.length < MAX_SITES; i++) s = addEntry(s, `site${i}.example.com`, 1);
+  assert.throws(() => addEntry(s, "one-more.example.com", 2), { code: "too-many-sites" });
+  const over = structuredClone(s);
+  over.entries.push({ ...over.entries.at(-1), id: 99_000, pattern: "over.example.com" });
+  assert.throws(() => importSettings(exportSettings(over, 1), 2), { code: "invalid-file" });
+});
+
+test("exceptions stop at their limit, and each holds a limited number of times", () => {
+  const template = { ...base.exceptions[0], windows: [{ day: 6, start: "00:00", end: "23:59" }] };
+  let s = { ...base, exceptions: [] };
+  for (let id = 1; id <= MAX_EXCEPTIONS; id++) s = putException(s, { ...template, id }, 1);
+  assert.equal(s.exceptions.length, MAX_EXCEPTIONS);
+  assert.throws(() => putException(s, { ...template, id: MAX_EXCEPTIONS + 1 }, 2), { code: "too-many-exceptions" });
+  assert.equal(putException(s, { ...template, id: 1, path: "/r/edited" }, 3).exceptions[0].path, "/r/edited", "editing at the limit still works");
+  const tooManyTimes = { ...template, id: 1, windows: Array.from({ length: MAX_TIMES + 1 }, () => template.windows[0]) };
+  assert.throws(() => putException(s, tooManyTimes, 4), { code: "too-many-times" });
+  const over = structuredClone(base);
+  over.exceptions[0].windows = tooManyTimes.windows;
+  assert.throws(() => importSettings(exportSettings(over, 1), 2), { code: "invalid-file" });
 });

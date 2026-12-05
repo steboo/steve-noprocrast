@@ -124,7 +124,7 @@ test("when a timer block outlasts Focus Now, the timer is the reason", () => {
   assert.deepEqual(p, { reason: "shared", until: T0 + 130 * MIN });
 });
 
-test("ending Focus Now early waits 60 seconds", () => {
+test("ending Focus Now early waits 5 seconds", () => {
   const requested = T0 + 5 * MIN;
   const state = { timers: {}, focus: { startedAt: T0, until: T0 + 60 * MIN, endRequestedAt: requested } };
   assert.equal(blockedEntries(base, state, requested + FOCUS_END_WAIT_MS - 1).get(REDDIT).reason, "focus");

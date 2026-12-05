@@ -7,6 +7,10 @@ function serial(task) {
   return queue;
 }
 
+// Firefox doesn't fire onStartup or onInstalled when a disabled extension is re-enabled,
+// and alarms don't survive being disabled, so bring everything up to date on every load.
+serial(reconcile);
+
 browser.runtime.onInstalled.addListener(({ reason }) =>
   serial(async () => {
     await reconcile();

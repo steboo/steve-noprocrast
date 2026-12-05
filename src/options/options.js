@@ -3,7 +3,8 @@ import { minutesInput } from "../ui/controls.js";
 import { clock, monthName, weekday } from "../ui/format.js";
 import { dropUnused, groupEntries, groupIsOn, requestAccess, toggleGroup } from "../ui/sites.js";
 import {
-  addEntry, exportFileName, exportSettings, importSettings, normalizePattern, originsFor, setEntryMode, touch, updateEntry,
+  addEntry, exportFileName, exportSettings, importSettings, normalizePattern, originsFor, putException, setEntryMode, touch,
+  updateEntry, MAX_EXCEPTIONS, MAX_SITES, MAX_TIMES,
 } from "../background/settings.js";
 import { GROUP_CUSTOM, GROUP_GAMES, GROUP_NEWS, GROUP_SOCIAL, NEVER_BLOCKED } from "../background/rules.js";
 import { isExceptionOpen, nextOpening } from "../background/schedule.js";
@@ -20,6 +21,7 @@ let addValue = "";
 let siteError = "";
 let editing = null;
 let exceptionError = "";
+let exceptionLimit = "";
 let pendingImport = null;
 let backupMessage = "";
 
@@ -52,7 +54,8 @@ function onToggle(entry, checkbox) {
 function onAddSite() {
   const pattern = normalizePattern(addValue);
   siteError = !pattern ? "Enter a site like example.com or example.com/path."
-    : settings.entries.some((e) => e.pattern === pattern) ? "That site is already in the list." : "";
+    : settings.entries.some((e) => e.pattern === pattern) ? "That site is already in the list."
+      : settings.entries.length >= MAX_SITES ? `Your list is full (${MAX_SITES} sites). Remove one of your own sites to add another.` : "";
   if (siteError) return draw();
   requestAccess([pattern], (ok) => {
     const next = addEntry(settings, pattern, Date.now());
@@ -68,8 +71,10 @@ function siteRow(entry) {
   const sub = [];
   if (entry.mode === "per-site") {
     sub.push(h("div", { class: "sub" },
-      "Visit time ", minutesInput(`visit-${entry.id}`, entry.maxVisit, (n) => save(updateEntry(settings, entry.id, (e) => ({ ...e, maxVisit: n }), now()))),
-      " min · Block for ", minutesInput(`away-${entry.id}`, entry.minAway, (n) => save(updateEntry(settings, entry.id, (e) => ({ ...e, minAway: n }), now()))),
+      "Visit time ", minutesInput(`visit-${entry.id}`, entry.maxVisit, (n) => save(updateEntry(settings, entry.id, (e) => ({ ...e, maxVisit: n }), now())),
+        `Visit time for ${entry.pattern}, in minutes`),
+      " min · Block for ", minutesInput(`away-${entry.id}`, entry.minAway, (n) => save(updateEntry(settings, entry.id, (e) => ({ ...e, minAway: n }), now())),
+        `Block length for ${entry.pattern}, in minutes`),
       " min"));
   }
   if (entry.enabled && granted.get(entry.id) === false) {
@@ -111,7 +116,7 @@ function sitesSection() {
     h("p", { class: "help" }, "A site covers all its subdomains. Add a path, like youtube.com/shorts, to cover only that part of a site."),
     h("div", { class: "card" }, groups),
     h("div", { class: "add" },
-      h("input", { id: "add-site", type: "text", placeholder: "example.com or example.com/path", value: addValue,
+      h("input", { id: "add-site", type: "text", placeholder: "example.com or example.com/path", value: addValue, "aria-label": "Site to add",
         oninput: (e) => { addValue = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") onAddSite(); } }),
       h("button", { onclick: onAddSite }, "Add site")),
     siteError && h("p", { class: "warn" }, siteError),
@@ -152,8 +157,8 @@ function exceptionChip(ex, now) {
   return h("span", { class: "chip" }, `Next: ${weekday(new Date(next).getDay(), "short")} ${clock(next)}`);
 }
 
-function select(id, options, value, onchange) {
-  return h("select", { id, onchange: (e) => onchange(e.target.value) },
+function select(id, label, options, value, onchange) {
+  return h("select", { id, "aria-label": label, onchange: (e) => onchange(e.target.value) },
     options.map(([v, label]) => h("option", { value: v, selected: String(v) === String(value) }, label)));
 }
 
@@ -163,8 +168,9 @@ function seasonPicker(draft, which) {
   const set = (mm, dd) => { draft.season = { ...(draft.season ?? season), [which]: `${mm}-${dd}` }; };
   const months = Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, "0"), monthName(i + 1)]);
   const days = Array.from({ length: 31 }, (_, i) => [String(i + 1).padStart(2, "0"), String(i + 1)]);
-  return [select(`season-${which}-m`, months, m, (v) => set(v, draft.season?.[which]?.split("-")[1] ?? d)),
-    " ", select(`season-${which}-d`, days, d, (v) => set(draft.season?.[which]?.split("-")[0] ?? m, v))];
+  const when = which === "start" ? "Season starts" : "Season ends";
+  return [select(`season-${which}-m`, `${when}, month`, months, m, (v) => set(v, draft.season?.[which]?.split("-")[1] ?? d)),
+    " ", select(`season-${which}-d`, `${when}, day`, days, d, (v) => set(draft.season?.[which]?.split("-")[0] ?? m, v))];
 }
 
 function editForm(draft) {
@@ -173,19 +179,21 @@ function editForm(draft) {
   return h("div", { class: "edit" },
     h("span", { class: "lab" }, "Site"),
     h("span", {},
-      h("input", { id: "ex-domain", type: "text", class: "domain", value: draft.domain, oninput: (e) => { draft.domain = e.target.value; } }), " ",
-      h("input", { id: "ex-path", type: "text", class: "path", value: draft.path, placeholder: "/r/cfb", oninput: (e) => { draft.path = e.target.value; } })),
+      h("input", { id: "ex-domain", type: "text", class: "domain", value: draft.domain, "aria-label": "Site", oninput: (e) => { draft.domain = e.target.value; } }), " ",
+      h("input", { id: "ex-path", type: "text", class: "path", value: draft.path, placeholder: "/r/cfb", "aria-label": "Path (optional)", oninput: (e) => { draft.path = e.target.value; } })),
     h("span", { class: "lab" }, "Season"),
     h("span", {}, seasonPicker(draft, "start"), " to ", seasonPicker(draft, "end"), " ", h("span", { class: "help" }, "Can run past New Year.")),
     h("span", { class: "lab" }, "Each week"),
     h("span", {},
       draft.windows.map((w, i) => h("div", { class: "win" },
-        select(`win-${i}-day`, days, w.day, (v) => { w.day = Number(v); }),
-        h("input", { id: `win-${i}-start`, type: "time", value: w.start, oninput: (e) => { w.start = e.target.value; } }),
+        select(`win-${i}-day`, `Day, time ${i + 1}`, days, w.day, (v) => { w.day = Number(v); }),
+        h("input", { id: `win-${i}-start`, type: "time", value: w.start, "aria-label": `Start, time ${i + 1}`, oninput: (e) => { w.start = e.target.value; } }),
         " to ",
-        h("input", { id: `win-${i}-end`, type: "time", value: w.end, oninput: (e) => { w.end = e.target.value; } }),
-        h("button", { onclick: () => { draft.windows.splice(i, 1); draw(); } }, "Remove"))),
-      h("button", { onclick: () => { draft.windows.push({ day: 6, start: "00:00", end: "23:59" }); draw(); } }, "Add a time")),
+        h("input", { id: `win-${i}-end`, type: "time", value: w.end, "aria-label": `End, time ${i + 1}`, oninput: (e) => { w.end = e.target.value; } }),
+        h("button", { "aria-label": `Remove time ${i + 1}`, onclick: () => { draft.windows.splice(i, 1); draw(); } }, "Remove"))),
+      draft.windows.length < MAX_TIMES
+        ? h("button", { onclick: () => { draft.windows.push({ day: 6, start: "00:00", end: "23:59" }); draw(); } }, "Add a time")
+        : h("span", { class: "help" }, `Up to ${MAX_TIMES} times per exception.`)),
     exceptionError ? [h("span"), h("span", { class: "warn" }, exceptionError)] : null,
     h("span"),
     h("span", { class: "actions" },
@@ -208,12 +216,17 @@ function saveException(draft) {
     : !pathOk ? "Enter a path like /r/cfb, or leave it empty."
       : !timesOk ? "Enter a start and end time for each row." : "";
   if (exceptionError) return draw();
-  const now = Date.now();
-  const ex = { ...draft, domain, path, updatedAt: now };
-  const exists = settings.exceptions.some((x) => x.id === ex.id);
-  const exceptions = exists ? settings.exceptions.map((x) => (x.id === ex.id ? ex : x)) : [...settings.exceptions, ex];
+  let next;
+  try {
+    next = putException(settings, { ...draft, domain, path }, Date.now());
+  } catch (error) {
+    exceptionError = error.code === "too-many-times"
+      ? `Up to ${MAX_TIMES} times per exception.`
+      : `You can have up to ${MAX_EXCEPTIONS} exceptions. Delete one to add another.`;
+    return draw();
+  }
   editing = null;
-  save(touch({ ...settings, exceptions }, now));
+  save(next);
 }
 
 function exceptionsSection() {
@@ -235,12 +248,18 @@ function exceptionsSection() {
     h("p", { class: "help" }, "Let specific pages through at set times, even while the rest of the site is blocked. Times use this device's clock."),
     rows.length ? h("div", { class: "card" }, rows) : null,
     h("div", { class: "add" }, h("button", { onclick: () => {
+      if (settings.exceptions.length >= MAX_EXCEPTIONS) {
+        exceptionLimit = `You can have up to ${MAX_EXCEPTIONS} exceptions. Delete one to add another.`;
+        return draw();
+      }
+      exceptionLimit = "";
       const id = Math.max(0, ...settings.exceptions.map((x) => x.id)) + 1;
       editing = { id, domain: "reddit.com", path: "", enabled: true, season: { start: "01-01", end: "12-31" },
         windows: [{ day: 6, start: "00:00", end: "23:59" }], updatedAt: Date.now() };
       exceptionError = "";
       draw();
     } }, "Add exception")),
+    exceptionLimit && settings.exceptions.length >= MAX_EXCEPTIONS && h("p", { class: "warn" }, exceptionLimit),
   ];
 }
 
@@ -300,7 +319,7 @@ function backupSection() {
     backupMessage && h("p", { class: backupMessage.startsWith("Settings imported") ? "help" : "warn" }, backupMessage),
     checkbox("sync", !!device.syncEnabled, "Sync settings with Firefox Sync",
       "Desktop only.",
-      (on) => { device = { ...device, syncEnabled: on }; browser.storage.local.set({ device }); }),
+      (on) => { device = { syncEnabled: on }; browser.storage.local.set({ device }); }),
   ];
 }
 
