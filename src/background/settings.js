@@ -19,7 +19,7 @@ export function defaultSettings(now) {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: now,
     shared: { maxVisit: 10, minAway: 120, updatedAt: now },
-    prefs: { showBadge: false, allowEndEarly: true, focusFriction: true, updatedAt: now },
+    prefs: { allowEndEarly: true, showBadge: false, focusFriction: true, updatedAt: now },
     entries: defaultEntries(now),
     exceptions: defaultExceptions(now),
   };

@@ -173,6 +173,11 @@ test("settings saved before newer options existed get their defaults", () => {
   assert.deepEqual(upgradeSettings(base), base, "current settings are unchanged");
 });
 
+test("fresh defaults are already in their saved form", () => {
+  const fresh = defaultSettings(1);
+  assert.equal(JSON.stringify(upgradeSettings(fresh)), JSON.stringify(fresh));
+});
+
 test("the site list stops at its limit", () => {
   let s = base;
   for (let i = 0; s.entries.length < MAX_SITES; i++) s = addEntry(s, `site${i}.example.com`, 1);
