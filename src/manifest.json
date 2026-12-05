@@ -3,6 +3,7 @@
   "name": "Steve's Noprocrast",
   "version": "1.0.1",
   "description": "For procrastinators: blocks habit sites when your visit time runs out. Includes game-day exceptions and a Focus Now button.",
+  "homepage_url": "https://github.com/steboo/steve-noprocrast",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
