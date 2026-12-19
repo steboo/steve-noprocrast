@@ -17,6 +17,6 @@
     "sign": "web-ext sign --source-dir src --channel unlisted --artifacts-dir dist"
   },
   "devDependencies": {
-    "web-ext": "10.9.0"
+    "web-ext": "10.10.0"
   }
 }
